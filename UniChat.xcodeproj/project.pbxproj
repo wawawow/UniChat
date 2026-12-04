@@ -217,11 +217,11 @@
 			};
 			buildConfigurationList = A1B2C3D4E5F6000000000006 /* Build configuration list for PBXProject "UniChat" */;
 			compatibilityVersion = "Xcode 9.3";
-			developmentRegion = ru;
+			developmentRegion = id;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
-				ru,
+				id,
 				Base,
 			);
 			mainGroup = A1B2C3D4E5F6000000000002;

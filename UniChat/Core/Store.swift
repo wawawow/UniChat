@@ -32,11 +32,19 @@ final class ConversationStore {
         }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        guard let list = try? decoder.decode([Conversation].self, from: data) else {
+        guard var list = try? decoder.decode([Conversation].self, from: data) else {
             conversations = []
             return
         }
+        var migrated = false
+        for index in list.indices where list[index].title == "Новый чат" {
+            list[index].title = "Chat Baru"
+            migrated = true
+        }
         conversations = list.sorted { $0.updatedAt > $1.updatedAt }
+        if migrated {
+            save()
+        }
     }
 
     /// Отложенное сохранение — используется во время стриминга.

@@ -230,6 +230,27 @@ final class AppSettings {
     private func migrateProviderList() {
         var changed = false
 
+        let legacyNames: [String: String] = [
+            "DeepSeek (аккаунт)": "DeepSeek (Akun)",
+            "Gemini (аккаунт)": "Gemini (Akun)",
+            "Gemini через релей (РФ)": "Gemini via Relay"
+        ]
+        let legacyAccounts: [String: String] = [
+            "Аккаунт DeepSeek": "Akun DeepSeek",
+            "Аккаунт Gemini": "Akun Gemini"
+        ]
+
+        for index in providers.indices {
+            if let updatedName = legacyNames[providers[index].name] {
+                providers[index].name = updatedName
+                changed = true
+            }
+            if let updatedEmail = legacyAccounts[providers[index].accountEmail] {
+                providers[index].accountEmail = updatedEmail
+                changed = true
+            }
+        }
+
         if !providers.contains(where: { $0.kind == .deepSeekAccount }) {
             providers.append(ProviderConfig(
                 name: "DeepSeek (Akun)",
