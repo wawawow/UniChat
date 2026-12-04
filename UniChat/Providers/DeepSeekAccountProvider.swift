@@ -49,12 +49,12 @@ final class DeepSeekAccountProvider: ChatProvider {
                     onFinish: @escaping (Error?) -> Void) -> CancellableTask? {
 
         guard !token.isEmpty else {
-            onFinish(ChatError(message: "Войдите в аккаунт DeepSeek в настройках провайдера."))
+            onFinish(ChatError(message: "Masuk ke akun DeepSeek di pengaturan penyedia."))
             return nil
         }
 
         if chat.usableMessages.contains(where: { !$0.attachments.isEmpty }) {
-            onFinish(ChatError(message: "Фото и файлы недоступны в режиме входа в аккаунт. Используйте API-провайдера — OpenRouter, AnyModel или Gemini API."))
+            onFinish(ChatError(message: "Foto dan berkas tidak tersedia di mode login akun. Gunakan penyedia API — OpenRouter, AnyModel, atau Gemini API."))
             return nil
         }
 
@@ -97,7 +97,7 @@ final class DeepSeekAccountProvider: ChatProvider {
 
                             case .success(let answer):
                                 guard let powHeader = self.makePoWHeader(challenge: challenge, answer: answer) else {
-                                    task.finish(ChatError(message: "Не удалось собрать PoW-заголовок DeepSeek."))
+                                    task.finish(ChatError(message: "Gagal membuat header PoW DeepSeek."))
                                     return
                                 }
                                 self.startCompletion(token: currentToken,
@@ -135,7 +135,7 @@ final class DeepSeekAccountProvider: ChatProvider {
                 if let id = self.stringValue(session?["id"]) ?? self.stringValue(biz?["id"]) {
                     completion(.success(id))
                 } else {
-                    completion(.failure(ChatError(message: "DeepSeek не создал чат-сессию.")))
+                    completion(.failure(ChatError(message: "DeepSeek gagal membuat sesi chat.")))
                 }
             }
         }
@@ -156,7 +156,7 @@ final class DeepSeekAccountProvider: ChatProvider {
                 if let challenge = biz?["challenge"] as? [String: Any] {
                     completion(.success(challenge))
                 } else {
-                    completion(.failure(ChatError(message: "DeepSeek не выдал PoW-задачу. Возможно, нужен повторный вход.")))
+                    completion(.failure(ChatError(message: "DeepSeek tidak memberikan challenge PoW. Coba login ulang.")))
                 }
             }
         }
@@ -186,7 +186,7 @@ final class DeepSeekAccountProvider: ChatProvider {
                                  task: DeepSeekStreamTask) {
 
         guard let url = URL(string: DeepSeekWeb.baseURL + DeepSeekWeb.completionPath) else {
-            task.finish(ChatError(message: "Некорректный адрес DeepSeek."))
+            task.finish(ChatError(message: "Alamat DeepSeek tidak valid."))
             return
         }
 
@@ -205,7 +205,7 @@ final class DeepSeekAccountProvider: ChatProvider {
         }
 
         guard let bodyData = try? JSONSerialization.data(withJSONObject: body, options: []) else {
-            task.finish(ChatError(message: "Не удалось собрать запрос DeepSeek."))
+            task.finish(ChatError(message: "Gagal membuat permintaan DeepSeek."))
             return
         }
 
@@ -245,13 +245,13 @@ final class DeepSeekAccountProvider: ChatProvider {
                     if !delta.isEmpty {
                         if !didStartThinking {
                             didStartThinking = true
-                            task.emit("\n\n💭 **Размышления**\n")
+                            task.emit("\n\n💭 **Penalaran**\n")
                         }
                         task.emit(delta)
                     }
                 } else if !think.isEmpty {
                     didStartThinking = true
-                    task.emit("\u{0}" + "\n\n💭 **Размышления**\n" + think)
+                    task.emit("\u{0}" + "\n\n💭 **Penalaran**\n" + think)
                 }
                 previousThink = think
             }
@@ -290,9 +290,9 @@ final class DeepSeekAccountProvider: ChatProvider {
             let incomplete = (state.status ?? "").uppercased() == "INCOMPLETE"
             let answer = state.responseText.trimmingCharacters(in: .whitespacesAndNewlines)
             if incomplete && answer.isEmpty {
-                task.finish(ChatError(message: "DeepSeek остановился до ответа. Попробуйте ещё раз."))
+                task.finish(ChatError(message: "DeepSeek berhenti sebelum menjawab. Coba lagi."))
             } else if answer.isEmpty {
-                task.finish(ChatError(message: "DeepSeek вернул пустой ответ."))
+                task.finish(ChatError(message: "DeepSeek mengembalikan respons kosong."))
             } else {
                 task.finish(nil)
             }
@@ -318,7 +318,7 @@ final class DeepSeekAccountProvider: ChatProvider {
                          completion: @escaping (Result<[String: Any], Error>) -> Void) {
 
         guard let url = URL(string: DeepSeekWeb.baseURL + path) else {
-            completion(.failure(ChatError(message: "Некорректный адрес DeepSeek.")))
+            completion(.failure(ChatError(message: "Alamat DeepSeek tidak valid.")))
             return
         }
 
@@ -356,14 +356,14 @@ final class DeepSeekAccountProvider: ChatProvider {
 
             if status == 401 || status == 403 {
                 if silently {
-                    finish(.failure(ChatError(message: "DeepSeek: нет доступа.")))
+                    finish(.failure(ChatError(message: "DeepSeek: tidak ada akses.")))
                 } else {
                     finish(.failure(self.authenticationError()))
                 }
                 return
             }
             if status == 429 {
-                finish(.failure(ChatError(message: "DeepSeek: слишком много запросов. Подождите немного.")))
+                finish(.failure(ChatError(message: "DeepSeek: terlalu banyak permintaan. Tunggu sebentar.")))
                 return
             }
 
@@ -375,7 +375,7 @@ final class DeepSeekAccountProvider: ChatProvider {
             }
 
             if let code = object["code"] as? Int, code != 0 {
-                let message = object["msg"] as? String ?? "код \(code)"
+                let message = object["msg"] as? String ?? "kode \(code)"
                 if code == 40003 || message.lowercased().contains("token") || message.lowercased().contains("auth") {
                     finish(.failure(self.authenticationError()))
                 } else {
@@ -410,7 +410,7 @@ final class DeepSeekAccountProvider: ChatProvider {
             current.accountEmail = ""
             AppSettings.shared.upsert(current)
         }
-        return ChatError(message: "Сессия DeepSeek истекла или отозвана. Войдите в аккаунт снова.")
+        return ChatError(message: "Sesi DeepSeek berakhir atau dicabut. Silakan login ulang.")
     }
 
     private func updateAccount(email: String, connected: Bool) {
@@ -430,7 +430,7 @@ final class DeepSeekAccountProvider: ChatProvider {
 
     func testConnection(completion: @escaping (Result<String, Error>) -> Void) {
         guard !token.isEmpty else {
-            completion(.failure(ChatError(message: "Войдите в аккаунт DeepSeek.")))
+            completion(.failure(ChatError(message: "Silakan login ke akun DeepSeek.")))
             return
         }
 
@@ -455,7 +455,7 @@ final class DeepSeekAccountProvider: ChatProvider {
                 }
                 self.updateAccount(email: email, connected: true)
                 if email.isEmpty {
-                    completion(.success("DeepSeek: аккаунт подключён."))
+                    completion(.success("DeepSeek: akun terhubung."))
                 } else {
                     completion(.success("DeepSeek: " + email))
                 }
@@ -514,9 +514,9 @@ private final class DeepSeekStreamState {
         if let type = dictionary["type"] as? String, type == "error" || type == "hint" {
             let content = dictionary["content"] as? String
                 ?? dictionary["finish_reason"] as? String
-                ?? "ошибка"
+                ?? "kesalahan"
             if content.lowercased().contains("rate") || content.lowercased().contains("many") {
-                error = ChatError(message: "DeepSeek: слишком много запросов. Подождите немного.")
+                error = ChatError(message: "DeepSeek: terlalu banyak permintaan. Tunggu sebentar.")
             } else if type == "error" {
                 error = ChatError(message: "DeepSeek: " + content)
             }
@@ -603,7 +603,7 @@ private final class DeepSeekStreamTask: CancellableTask {
         guard !isFinished else { return }
         isCancelled = true
         streamSession?.cancel()
-        finish(ChatError(message: "Запрос отменён."))
+        finish(ChatError(message: "Permintaan dibatalkan."))
     }
 
     func emit(_ text: String) {

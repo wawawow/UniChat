@@ -12,11 +12,11 @@ final class ConversationsViewController: UIViewController, UITableViewDataSource
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        title = "Чаты"
+        title = "Chat"
         navigationItem.largeTitleDisplayMode = .always
         view.backgroundColor = Theme.surface
 
-        navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Настройки",
+        navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Pengaturan",
                                                            style: .plain,
                                                            target: self,
                                                            action: #selector(openSettings))
@@ -43,7 +43,7 @@ final class ConversationsViewController: UIViewController, UITableViewDataSource
         view.addSubview(emptyBadge)
 
         emptyLabel.translatesAutoresizingMaskIntoConstraints = false
-        emptyLabel.text = "Пока нет чатов\nНажмите +, чтобы начать"
+        emptyLabel.text = "Belum ada chat\nKetuk + untuk memulai"
         emptyLabel.numberOfLines = 0
         emptyLabel.textAlignment = .center
         emptyLabel.font = UIFont.systemFont(ofSize: 15)
@@ -124,11 +124,11 @@ final class ConversationsViewController: UIViewController, UITableViewDataSource
         if provider == nil { provider = settings.firstProvider() }
 
         guard let selected = provider else {
-            let alert = UIAlertController(title: "Нет провайдеров",
-                                          message: "Добавьте хотя бы одного провайдера в настройках.",
+            let alert = UIAlertController(title: "Belum ada penyedia",
+                                          message: "Tambahkan minimal satu penyedia di Pengaturan.",
                                           preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
-            alert.addAction(UIAlertAction(title: "Настройки", style: .default, handler: { _ in
+            alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
+            alert.addAction(UIAlertAction(title: "Pengaturan", style: .default, handler: { _ in
                 self.openSettings()
             }))
             present(alert, animated: true, completion: nil)
@@ -156,7 +156,7 @@ final class ConversationsViewController: UIViewController, UITableViewDataSource
 
         let conversation = ConversationStore.shared.conversations[indexPath.row]
         let provider = AppSettings.shared.provider(id: conversation.providerID)
-        let providerName = provider?.name ?? "нет провайдера"
+        let providerName = provider?.name ?? "tanpa penyedia"
         let model = conversation.model ?? "—"
         let letter = providerName.trimmingCharacters(in: .whitespacesAndNewlines)
             .prefix(1).uppercased()
@@ -194,13 +194,13 @@ final class ConversationsViewController: UIViewController, UITableViewDataSource
                                       message: nil,
                                       preferredStyle: .actionSheet)
 
-        alert.addAction(UIAlertAction(title: "Переименовать", style: .default) { _ in
+        alert.addAction(UIAlertAction(title: "Ubah Nama", style: .default) { _ in
             self.promptRename(id: conversation.id)
         })
-        alert.addAction(UIAlertAction(title: "Удалить чат", style: .destructive) { _ in
+        alert.addAction(UIAlertAction(title: "Hapus Chat", style: .destructive) { _ in
             self.confirmDelete(id: conversation.id)
         })
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
 
         alert.popoverPresentationController?.sourceView = tableView
         alert.popoverPresentationController?.sourceRect = tableView.rectForRow(at: indexPath)
@@ -210,13 +210,13 @@ final class ConversationsViewController: UIViewController, UITableViewDataSource
     private func promptRename(id: UUID) {
         guard let conversation = ConversationStore.shared.conversation(id: id) else { return }
 
-        let alert = UIAlertController(title: "Название чата", message: nil, preferredStyle: .alert)
+        let alert = UIAlertController(title: "Nama Chat", message: nil, preferredStyle: .alert)
         alert.addTextField { field in
             field.text = conversation.title
             field.clearButtonMode = .whileEditing
         }
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
-        alert.addAction(UIAlertAction(title: "Сохранить", style: .default) { _ in
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Simpan", style: .default) { _ in
             let value = (alert.textFields?.first?.text ?? "")
                 .trimmingCharacters(in: .whitespacesAndNewlines)
             guard !value.isEmpty else { return }
@@ -234,11 +234,11 @@ final class ConversationsViewController: UIViewController, UITableViewDataSource
     private func confirmDelete(id: UUID) {
         guard let conversation = ConversationStore.shared.conversation(id: id) else { return }
 
-        let alert = UIAlertController(title: "Удалить чат?",
-                                      message: "«\(conversation.title)» и вся история сообщений будут удалены.",
+        let alert = UIAlertController(title: "Hapus chat?",
+                                      message: "«\(conversation.title)» dan seluruh riwayat pesan akan dihapus.",
                                       preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
-        alert.addAction(UIAlertAction(title: "Удалить", style: .destructive) { _ in
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Hapus", style: .destructive) { _ in
             ConversationStore.shared.delete(id: id)
             self.tableView.reloadData()
             self.updateEmptyState()
@@ -259,12 +259,12 @@ final class ConversationsViewController: UIViewController, UITableViewDataSource
         guard indexPath.row < ConversationStore.shared.conversations.count else { return nil }
         let id = ConversationStore.shared.conversations[indexPath.row].id
 
-        let delete = UIContextualAction(style: .destructive, title: "Удалить") { _, _, completion in
+        let delete = UIContextualAction(style: .destructive, title: "Hapus") { _, _, completion in
             self.confirmDelete(id: id)
             completion(true)
         }
 
-        let rename = UIContextualAction(style: .normal, title: "Название") { _, _, completion in
+        let rename = UIContextualAction(style: .normal, title: "Nama") { _, _, completion in
             self.promptRename(id: id)
             completion(true)
         }

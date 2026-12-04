@@ -41,20 +41,20 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        title = provider.kind == .deepSeekAccount ? "Вход в DeepSeek" : "Вход в Gemini"
+        title = provider.kind == .deepSeekAccount ? "Masuk DeepSeek" : "Masuk Gemini"
         navigationItem.largeTitleDisplayMode = .never
         view.backgroundColor = Theme.surface
 
-        let doneItem = UIBarButtonItem(title: "Готово",
+        let doneItem = UIBarButtonItem(title: "Selesai",
                                        style: .done,
                                        target: self,
                                        action: #selector(manualCheck))
-        let resetItem = UIBarButtonItem(title: "Сброс",
+        let resetItem = UIBarButtonItem(title: "Reset",
                                         style: .plain,
                                         target: self,
                                         action: #selector(confirmReset))
         navigationItem.rightBarButtonItems = [resetItem, doneItem]
-        navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Закрыть",
+        navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Tutup",
                                                            style: .plain,
                                                            target: self,
                                                            action: #selector(closeTapped))
@@ -101,17 +101,17 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
         var hint: String
         switch provider.kind {
         case .deepSeekAccount:
-            hint = "Войдите на chat.deepseek.com любым способом. Приложение само заберёт токен сессии — пароль останется на сайте DeepSeek."
+            hint = "Masuk ke chat.deepseek.com dengan cara apa saja. Aplikasi akan mengambil token sesi — kata sandi tetap berada di situs DeepSeek."
         case .geminiAccount:
-            hint = "Войдите в Google-аккаунт на gemini.google.com. Сессия сохраняется в приложении. Если Google не пускает встроенный браузер, используйте API-ключ."
+            hint = "Masuk ke akun Google di gemini.google.com. Sesi tersimpan di aplikasi. Jika Google memblokir browser bawaan, gunakan API Key."
         default:
             hint = ""
         }
 
         if !provider.accountEmail.isEmpty {
-            statusLabel.text = "Подключено: " + provider.accountEmail
+            statusLabel.text = "Terhubung: " + provider.accountEmail
         } else {
-            statusLabel.text = "Ожидаем вход…"
+            statusLabel.text = "Menunggu login…"
         }
         hintLabel.text = hint
 
@@ -202,7 +202,7 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
         pollCount += 1
         if pollCount > 360 {
             stopPolling()
-            statusLabel.text = "Вход не завершён"
+            statusLabel.text = "Login belum selesai"
             statusLabel.textColor = Theme.danger
             return
         }
@@ -271,14 +271,14 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
             guard let token = result as? String, token.count > 20 else {
                 self.finishChecking()
                 if manual {
-                    self.setStatus("Пока не вижу вход. Завершите вход на сайте.", error: true)
+                    self.setStatus("Login belum terdeteksi. Selesaikan proses masuk di situs.", error: true)
                 }
                 return
             }
 
             self.isFinishing = true
             self.stopPolling()
-            self.setStatus("Вход найден. Проверяем аккаунт…")
+            self.setStatus("Login ditemukan. Memeriksa akun…")
             self.saveDeepSeek(token: token)
         }
     }
@@ -303,14 +303,14 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
             guard let value = result as? String, value == "ready" else {
                 self.finishChecking()
                 if manual {
-                    self.setStatus("Вход не найден. Завершите вход в Google на сайте.", error: true)
+                    self.setStatus("Login tidak ditemukan. Selesaikan login Google di situs.", error: true)
                 }
                 return
             }
 
             self.isFinishing = true
             self.stopPolling()
-            self.setStatus("Вход найден. Проверяем аккаунт…")
+            self.setStatus("Login ditemukan. Memeriksa akun…")
             self.saveGemini()
         }
     }
@@ -319,7 +319,7 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
         provider.accountToken = token
         provider.accountConnected = true
         if provider.accountEmail.isEmpty {
-            provider.accountEmail = "Аккаунт DeepSeek"
+            provider.accountEmail = "Akun DeepSeek"
         }
         AppSettings.shared.upsert(provider)
         onUpdate(provider)
@@ -340,11 +340,11 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
             case .failure(let error):
                 if latest.trimmedAccountToken.isEmpty {
                     self.isFinishing = false
-                    self.setStatus("DeepSeek не принял вход. Попробуйте войти заново.", error: true)
+                    self.setStatus("DeepSeek menolak login. Coba masuk ulang.", error: true)
                     self.startPolling()
                 } else {
-                    self.setStatus("Токен сохранён, но проверка не удалась.")
-                    self.showSuccess(message: "Вход сохранён, но проверка профиля не удалась: " + error.localizedDescription)
+                    self.setStatus("Token tersimpan, namun verifikasi gagal.")
+                    self.showSuccess(message: "Login tersimpan, namun verifikasi profil gagal: " + error.localizedDescription)
                 }
             }
         }
@@ -353,7 +353,7 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
     private func saveGemini() {
         provider.accountConnected = true
         if provider.accountEmail.isEmpty {
-            provider.accountEmail = "Аккаунт Gemini"
+            provider.accountEmail = "Akun Gemini"
         }
         AppSettings.shared.upsert(provider)
         onUpdate(provider)
@@ -368,8 +368,8 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
                 self.setStatus(message)
                 self.showSuccess(message: message)
             case .failure(let error):
-                self.setStatus("Вход сохранён, проверка не удалась.", error: false)
-                self.showSuccess(message: "Вход сохранён, но проверить Gemini сейчас не удалось: "
+                self.setStatus("Login tersimpan, verifikasi gagal.", error: false)
+                self.showSuccess(message: "Login tersimpan, namun verifikasi Gemini saat ini gagal: "
                     + error.localizedDescription)
             }
         }
@@ -377,7 +377,7 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
 
     private func showSuccess(message: String) {
         guard presentedViewController == nil, view.window != nil else { return }
-        presentSuccessAlert(title: "Готово", message: message) { [weak self] in
+        presentSuccessAlert(title: "Selesai", message: message) { [weak self] in
             self?.navigationController?.popViewController(animated: true)
         }
     }
@@ -403,11 +403,11 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
     // MARK: - Сброс
 
     @objc private func confirmReset() {
-        let alert = UIAlertController(title: "Выйти из аккаунта?",
-                                      message: "Будут удалены cookie сайта и сохранённый токен.",
+        let alert = UIAlertController(title: "Keluar dari akun?",
+                                      message: "Cookie situs dan token tersimpan akan dihapus.",
                                       preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
-        alert.addAction(UIAlertAction(title: "Выйти", style: .destructive) { _ in
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Keluar", style: .destructive) { _ in
             self.resetAccount()
         })
         present(alert, animated: true, completion: nil)
@@ -416,7 +416,7 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
     private func resetAccount() {
         isFinishing = true
         stopPolling()
-        setStatus("Выходим из аккаунта…")
+        setStatus("Sedang keluar dari akun…")
 
         provider.accountConnected = false
         provider.accountEmail = ""
@@ -439,7 +439,7 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
         WebSupport.clearData(for: domains) { [weak self] in
             guard let self = self else { return }
             self.isFinishing = false
-            self.setStatus("Вы вышли из аккаунта.")
+            self.setStatus("Anda telah keluar dari akun.")
             self.startLoading()
             self.startPolling()
         }
@@ -475,7 +475,7 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
         if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled {
             return
         }
-        setStatus("Не удалось загрузить страницу входа.", error: true)
+        setStatus("Gagal memuat halaman login.", error: true)
     }
 
     func webView(_ webView: WKWebView,
@@ -520,7 +520,7 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
                  initiatedByFrame frame: WKFrameInfo,
                  completionHandler: @escaping (Bool) -> Void) {
         let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel) { _ in
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel) { _ in
             completionHandler(false)
         })
         alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in
@@ -538,7 +538,7 @@ final class AccountLoginViewController: UIViewController, WKNavigationDelegate, 
         alert.addTextField { field in
             field.text = defaultText
         }
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel) { _ in
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel) { _ in
             completionHandler(nil)
         })
         alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in

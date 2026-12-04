@@ -56,7 +56,7 @@ struct ChatAttachment: Codable, Equatable {
         guard isText, let text = String(data: data, encoding: .utf8) else { return nil }
         let limit = 200_000
         guard text.count > limit else { return text }
-        return String(text.prefix(limit)) + "\n… (файл обрезан)"
+        return String(text.prefix(limit)) + "\n… (berkas dipotong)"
     }
 
     static func mimeType(forFileName name: String) -> String {
@@ -140,7 +140,7 @@ struct Conversation: Codable, Equatable {
     var messages: [ChatMessage]
 
     init(id: UUID = UUID(),
-         title: String = "Новый чат",
+         title: String = "Chat Baru",
          createdAt: Date = Date(),
          updatedAt: Date = Date(),
          providerID: UUID? = nil,
@@ -164,7 +164,7 @@ struct Conversation: Codable, Equatable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
-        title = try container.decodeIfPresent(String.self, forKey: .title) ?? "Новый чат"
+        title = try container.decodeIfPresent(String.self, forKey: .title) ?? "Chat Baru"
         createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
         updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date()
         providerID = try container.decodeIfPresent(UUID.self, forKey: .providerID)
@@ -180,7 +180,7 @@ struct Conversation: Codable, Equatable {
     var previewText: String {
         guard let last = messages.last(where: {
             !$0.text.isEmpty || !$0.attachments.isEmpty
-        }) else { return "Пустой диалог" }
+        }) else { return "Percakapan kosong" }
 
         let flattened = last.text
             .replacingOccurrences(of: "\n", with: " ")

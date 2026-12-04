@@ -162,7 +162,7 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         view.addSubview(emptyBadge)
 
         emptyLabel.translatesAutoresizingMaskIntoConstraints = false
-        emptyLabel.text = "Спросите что угодно\nПровайдер и модель — на панели сверху."
+        emptyLabel.text = "Tanyakan apa saja\nPenyedia & model ada di bilah atas."
         emptyLabel.numberOfLines = 0
         emptyLabel.textAlignment = .center
         emptyLabel.font = UIFont.systemFont(ofSize: 15)
@@ -212,7 +212,7 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
     private func updateContextBar() {
         let provider = currentProvider
         let model = conversation.model ?? provider?.model ?? "—"
-        let name = provider?.name ?? "Провайдер"
+        let name = provider?.name ?? "Penyedia"
         var title = "\(name) · \(model)"
         if let provider = provider,
            AnyModelCatalog.isAnyModel(provider),
@@ -235,7 +235,7 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         let streaming = isStreaming && message.id == streamingMessageID
         let provider = currentProvider
         let model = message.modelName ?? conversation.model ?? provider?.model ?? ""
-        let providerTitle = "\(provider?.name ?? "Ассистент") · \(model)"
+        let providerTitle = "\(provider?.name ?? "Asisten") · \(model)"
         cell.configure(with: message, providerTitle: providerTitle, streaming: streaming)
         cell.onAttachmentTap = { [weak self] attachment in
             self?.presentAttachment(attachment)
@@ -273,7 +273,7 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         guard !text.isEmpty || !attachments.isEmpty else { return }
 
         guard let provider = currentProvider else {
-            presentSimpleAlert(title: "Нет провайдера", message: "Добавьте провайдера в настройках.")
+            presentSimpleAlert(title: "Belum ada penyedia", message: "Tambahkan penyedia di Pengaturan.")
             return
         }
         guard provider.isReady else {
@@ -283,8 +283,8 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
 
         if provider.kind.isAccount && !attachments.isEmpty {
             presentSimpleAlert(
-                title: "Вложения недоступны",
-                message: "В режиме входа в аккаунт нельзя отправлять фото и файлы. Выберите API-провайдера (OpenRouter, AnyModel или Gemini API)."
+                title: "Lampiran tidak tersedia",
+                message: "Pada mode login akun tidak bisa mengirim foto atau berkas. Pilih penyedia API (OpenRouter, AnyModel, atau Gemini API)."
             )
             return
         }
@@ -297,8 +297,8 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         let message = ChatMessage(role: .user, text: text, attachments: attachments)
         conversation.messages.append(message)
 
-        if conversation.title == "Новый чат" || conversation.title.isEmpty {
-            let titleSource = text.isEmpty ? (attachments.first?.name ?? "Вложение") : text
+        if conversation.title == "Chat Baru" || conversation.title == "Новый чат" || conversation.title.isEmpty {
+            let titleSource = text.isEmpty ? (attachments.first?.name ?? "Lampiran") : text
             conversation.title = ChatViewController.makeTitle(from: titleSource)
             navigationItem.title = conversation.title
         }
@@ -325,19 +325,19 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         guard !isStreaming else { return }
         view.endEditing(true)
 
-        let alert = UIAlertController(title: "Прикрепить", message: nil, preferredStyle: .actionSheet)
-        alert.addAction(UIAlertAction(title: "Фото из галереи", style: .default) { _ in
+        let alert = UIAlertController(title: "Lampirkan", message: nil, preferredStyle: .actionSheet)
+        alert.addAction(UIAlertAction(title: "Foto dari Galeri", style: .default) { _ in
             self.openPhotoLibrary()
         })
         if UIImagePickerController.isSourceTypeAvailable(.camera) {
-            alert.addAction(UIAlertAction(title: "Сделать фото", style: .default) { _ in
+            alert.addAction(UIAlertAction(title: "Ambil Foto", style: .default) { _ in
                 self.openCamera()
             })
         }
-        alert.addAction(UIAlertAction(title: "Файл", style: .default) { _ in
+        alert.addAction(UIAlertAction(title: "Berkas", style: .default) { _ in
             self.openDocumentPicker()
         })
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
 
         alert.popoverPresentationController?.sourceView = composer
         alert.popoverPresentationController?.sourceRect = composer.bounds
@@ -347,7 +347,7 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
     private func beginStreaming(provider: ProviderConfig) {
         let model = (conversation.model ?? provider.model).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !model.isEmpty else {
-            presentSimpleAlert(title: "Не задана модель", message: "Укажите модель в настройках провайдера.")
+            presentSimpleAlert(title: "Model belum diatur", message: "Pilih model di pengaturan penyedia.")
             return
         }
 
@@ -438,7 +438,7 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
                 conversation.messages[index].text = streamingText + "\n\n⚠️ " + error.localizedDescription
             }
         } else if trimmedText.isEmpty {
-            conversation.messages[index].text = "Пустой ответ от провайдера."
+            conversation.messages[index].text = "Jawaban kosong dari penyedia."
             conversation.messages[index].isError = true
         } else {
             conversation.messages[index].text = streamingText
@@ -469,7 +469,7 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
 
     private func openCamera() {
         guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
-            presentSimpleAlert(title: "Камера недоступна", message: "На этом устройстве нет камеры.")
+            presentSimpleAlert(title: "Kamera tidak tersedia", message: "Perangkat ini tidak memiliki kamera.")
             return
         }
         let picker = UIImagePickerController()
@@ -496,8 +496,8 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         picker.dismiss(animated: true) { [weak self] in
             guard let self = self, let picked = image else { return }
             guard let attachment = self.makeImageAttachment(from: picked, name: "photo.jpg") else {
-                self.presentSimpleAlert(title: "Не удалось добавить фото",
-                                        message: "Попробуйте выбрать другое изображение.")
+                self.presentSimpleAlert(title: "Gagal menambahkan foto",
+                                        message: "Coba pilih gambar lain.")
                 return
             }
             self.composer.addAttachment(attachment)
@@ -519,13 +519,13 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         do {
             data = try Data(contentsOf: url)
         } catch {
-            presentSimpleAlert(title: "Не удалось прочитать файл", message: error.localizedDescription)
+            presentSimpleAlert(title: "Gagal membaca berkas", message: error.localizedDescription)
             return
         }
 
         guard data.count <= sizeLimit else {
-            presentSimpleAlert(title: "Файл слишком большой",
-                               message: "Максимальный размер вложения — 12 МБ.")
+            presentSimpleAlert(title: "Berkas terlalu besar",
+                               message: "Ukuran maksimal lampiran adalah 12 MB.")
             return
         }
 
@@ -574,19 +574,19 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         view.endEditing(true)
         let alert = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
 
-        alert.addAction(UIAlertAction(title: "Переименовать", style: .default) { _ in
+        alert.addAction(UIAlertAction(title: "Ubah Nama", style: .default) { _ in
             self.promptRename()
         })
-        alert.addAction(UIAlertAction(title: "Провайдеры и ключи", style: .default) { _ in
+        alert.addAction(UIAlertAction(title: "Penyedia & Kunci", style: .default) { _ in
             self.navigationController?.pushViewController(SettingsViewController(), animated: true)
         })
-        alert.addAction(UIAlertAction(title: "Очистить историю", style: .destructive) { _ in
+        alert.addAction(UIAlertAction(title: "Hapus Riwayat", style: .destructive) { _ in
             self.clearHistory()
         })
-        alert.addAction(UIAlertAction(title: "Удалить чат", style: .destructive) { _ in
+        alert.addAction(UIAlertAction(title: "Hapus Chat", style: .destructive) { _ in
             self.confirmDeleteChat()
         })
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
 
         alert.popoverPresentationController?.sourceView = navigationItem.rightBarButtonItem?.customView ?? view
         alert.popoverPresentationController?.sourceRect = view.bounds
@@ -594,13 +594,13 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
     }
 
     private func promptRename() {
-        let alert = UIAlertController(title: "Название чата", message: nil, preferredStyle: .alert)
+        let alert = UIAlertController(title: "Nama Chat", message: nil, preferredStyle: .alert)
         alert.addTextField { field in
             field.text = self.conversation.title
             field.autocapitalizationType = .sentences
         }
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
-        alert.addAction(UIAlertAction(title: "Сохранить", style: .default) { _ in
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Simpan", style: .default) { _ in
             let value = alert.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             if !value.isEmpty {
                 self.conversation.title = value
@@ -623,11 +623,11 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
     }
 
     private func confirmDeleteChat() {
-        let alert = UIAlertController(title: "Удалить чат?",
-                                      message: "История сообщений будет удалена безвозвратно.",
+        let alert = UIAlertController(title: "Hapus chat?",
+                                      message: "Riwayat pesan akan dihapus secara permanen.",
                                       preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
-        alert.addAction(UIAlertAction(title: "Удалить", style: .destructive) { _ in
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Hapus", style: .destructive) { _ in
             if self.isStreaming {
                 self.wasCancelled = true
                 self.activeSession?.cancel()
@@ -644,7 +644,7 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         view.endEditing(true)
         let providers = AppSettings.shared.providers
         guard !providers.isEmpty else {
-            presentSimpleAlert(title: "Нет провайдеров", message: "Добавьте провайдера в настройках.")
+            presentSimpleAlert(title: "Belum ada penyedia", message: "Tambahkan penyedia di Pengaturan.")
             return
         }
 
@@ -690,24 +690,24 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
         let message = conversation.messages[indexPath.row]
         let alert = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
 
-        alert.addAction(UIAlertAction(title: "Копировать", style: .default) { _ in
+        alert.addAction(UIAlertAction(title: "Salin", style: .default) { _ in
             UIPasteboard.general.string = message.text
         })
 
         if message.role == .assistant && indexPath.row == conversation.messages.count - 1 {
-            alert.addAction(UIAlertAction(title: "Повторить ответ", style: .default) { _ in
+            alert.addAction(UIAlertAction(title: "Ulangi Jawaban", style: .default) { _ in
                 self.regenerateLast()
             })
         }
 
-        alert.addAction(UIAlertAction(title: "Удалить сообщение", style: .destructive) { _ in
+        alert.addAction(UIAlertAction(title: "Hapus Pesan", style: .destructive) { _ in
             guard indexPath.row < self.conversation.messages.count else { return }
             self.conversation.messages.remove(at: indexPath.row)
             ConversationStore.shared.update(self.conversation)
             self.tableView.reloadData()
             self.updateEmptyState()
         })
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
 
         alert.popoverPresentationController?.sourceView = tableView
         alert.popoverPresentationController?.sourceRect = tableView.rectForRow(at: indexPath)
@@ -769,10 +769,10 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
 
     private func presentNotReadyAlert(provider: ProviderConfig) {
         if provider.kind.isAccount {
-            let message = "Для «\(provider.name)» нужно войти в аккаунт.\n\nВход выполняется на настоящем сайте провайдера: приложение не видит пароль."
-            let alert = UIAlertController(title: "Нужен вход", message: message, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "Позже", style: .cancel, handler: nil))
-            alert.addAction(UIAlertAction(title: "Войти", style: .default) { _ in
+            let message = "Untuk «\(provider.name)» perlu login ke akun.\n\nLogin dilakukan di situs resmi penyedia: aplikasi tidak melihat kata sandi Anda."
+            let alert = UIAlertController(title: "Perlu Login", message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "Nanti", style: .cancel, handler: nil))
+            alert.addAction(UIAlertAction(title: "Masuk", style: .default) { _ in
                 AppSettings.shared.upsert(provider)
                 let controller = AccountLoginViewController(provider: provider) { [weak self] _ in
                     self?.updateContextBar()
@@ -783,10 +783,10 @@ final class ChatViewController: UIViewController, UITableViewDataSource, UITable
             return
         }
 
-        let message = "Для «\(provider.name)» не задан API-ключ.\n\nGemini: бесплатный ключ в Google AI Studio.\nDeepSeek, OpenRouter, AnyModel: ключ в личном кабинете.\n\nКлюч хранится только в Keychain на этом устройстве."
-        let alert = UIAlertController(title: "Нужен API-ключ", message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Позже", style: .cancel, handler: nil))
-        alert.addAction(UIAlertAction(title: "Настройки", style: .default) { _ in
+        let message = "API key untuk «\(provider.name)» belum diisi.\n\nGemini: kunci gratis di Google AI Studio.\nDeepSeek, OpenRouter, AnyModel: kunci dari dasbor akun.\n\nKunci hanya disimpan di Keychain perangkat ini."
+        let alert = UIAlertController(title: "Perlu API Key", message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Nanti", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Pengaturan", style: .default) { _ in
             self.navigationController?.pushViewController(SettingsViewController(), animated: true)
         })
         present(alert, animated: true, completion: nil)

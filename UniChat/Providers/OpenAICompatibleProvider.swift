@@ -36,17 +36,17 @@ final class OpenAICompatibleProvider: ChatProvider {
                     onFinish: @escaping (Error?) -> Void) -> CancellableTask? {
 
         guard let url = endpoint, url.scheme != nil else {
-            onFinish(ChatError(message: "Некорректный Base URL: «\(config.baseURL)»."))
+            onFinish(ChatError(message: "Base URL tidak valid: «\(config.baseURL)»."))
             return nil
         }
         guard config.hasAPIKey else {
-            onFinish(ChatError(message: "Не задан API-ключ для «\(config.name)».\nОткройте Настройки → \(config.name)."))
+            onFinish(ChatError(message: "API key untuk «\(config.name)» belum diisi.\nBuka Pengaturan → \(config.name)."))
             return nil
         }
 
         let model = chat.model.isEmpty ? config.model : chat.model
         guard !model.isEmpty else {
-            onFinish(ChatError(message: "Не задана модель для «\(config.name)»."))
+            onFinish(ChatError(message: "Model untuk «\(config.name)» belum dipilih."))
             return nil
         }
 
@@ -76,12 +76,12 @@ final class OpenAICompatibleProvider: ChatProvider {
                 } else if let text = attachment.textContent() {
                     parts.append([
                         "type": "text",
-                        "text": "Файл «\(attachment.name)»:\n" + text
+                        "text": "Berkas «\(attachment.name)»:\n" + text
                     ])
                 } else {
                     parts.append([
                         "type": "text",
-                        "text": "Прикреплён файл «\(attachment.name)» (\(attachment.mimeType), \(attachment.sizeText))."
+                        "text": "Berkas terlampir «\(attachment.name)» (\(attachment.mimeType), \(attachment.sizeText))."
                     ])
                 }
             }
@@ -91,7 +91,7 @@ final class OpenAICompatibleProvider: ChatProvider {
             messages.append(["role": role, "content": parts])
         }
         guard !messages.isEmpty else {
-            onFinish(ChatError(message: "Пустой запрос."))
+            onFinish(ChatError(message: "Permintaan kosong."))
             return nil
         }
 
@@ -105,7 +105,7 @@ final class OpenAICompatibleProvider: ChatProvider {
         }
 
         guard let bodyData = try? JSONSerialization.data(withJSONObject: body, options: []) else {
-            onFinish(ChatError(message: "Не удалось собрать JSON запроса."))
+            onFinish(ChatError(message: "Gagal membuat JSON permintaan."))
             return nil
         }
 
@@ -160,10 +160,10 @@ final class OpenAICompatibleProvider: ChatProvider {
                 if let dictionary = errorObject as? [String: Any] {
                     let message = dictionary["message"] as? String
                     let code = dictionary["code"].map { "\($0)" } ?? ""
-                    let detail = message ?? (code.isEmpty ? "неизвестная ошибка" : code)
-                    streamError = ChatError(message: "Провайдер: " + detail)
+                    let detail = message ?? (code.isEmpty ? "kesalahan tidak diketahui" : code)
+                    streamError = ChatError(message: "Penyedia: " + detail)
                 } else if let text = errorObject as? String {
-                    streamError = ChatError(message: "Провайдер: " + text)
+                    streamError = ChatError(message: "Penyedia: " + text)
                 }
                 return
             }
@@ -199,11 +199,11 @@ final class OpenAICompatibleProvider: ChatProvider {
 
     func testConnection(completion: @escaping (Result<String, Error>) -> Void) {
         guard let url = endpoint, url.scheme != nil else {
-            completion(.failure(ChatError(message: "Некорректный Base URL.")))
+            completion(.failure(ChatError(message: "Base URL tidak valid.")))
             return
         }
         guard config.hasAPIKey else {
-            completion(.failure(ChatError(message: "Не задан API-ключ.")))
+            completion(.failure(ChatError(message: "API key belum diisi.")))
             return
         }
 

@@ -35,7 +35,7 @@ final class DeepSeekPoWSolver: NSObject, WKNavigationDelegate {
               let salt = challenge["salt"] as? String,
               let expireAt = numberValue(challenge["expire_at"]),
               let difficulty = numberValue(challenge["difficulty"]) else {
-            completion(.failure(ChatError(message: "DeepSeek вернул некорректную PoW-задачу.")))
+            completion(.failure(ChatError(message: "DeepSeek mengembalikan challenge PoW tidak valid.")))
             return
         }
 
@@ -49,11 +49,11 @@ final class DeepSeekPoWSolver: NSObject, WKNavigationDelegate {
         ensureReady { [weak self] ready in
             guard let self = self else { return }
             guard ready, let webView = self.webView else {
-                completion(.failure(ChatError(message: "Не удалось запустить вычислитель DeepSeek.")))
+                completion(.failure(ChatError(message: "Gagal menjalankan penghitung PoW DeepSeek.")))
                 return
             }
             guard !self.isSolving else {
-                completion(.failure(ChatError(message: "Предыдущая PoW-задача ещё вычисляется.")))
+                completion(.failure(ChatError(message: "Tugas PoW sebelumnya masih diproses.")))
                 return
             }
 
@@ -78,7 +78,7 @@ final class DeepSeekPoWSolver: NSObject, WKNavigationDelegate {
                     completion(.success(number))
                     return
                 }
-                completion(.failure(ChatError(message: "PoW DeepSeek не вернул ответ.")))
+                completion(.failure(ChatError(message: "PoW DeepSeek tidak mengembalikan hasil.")))
             }
         }
     }

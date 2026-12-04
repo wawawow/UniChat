@@ -36,7 +36,7 @@ final class ModelPickerViewController: UIViewController, UITableViewDataSource, 
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        title = "Модели"
+        title = "Model"
         navigationItem.largeTitleDisplayMode = .never
         view.backgroundColor = Theme.surface
 
@@ -91,7 +91,7 @@ final class ModelPickerViewController: UIViewController, UITableViewDataSource, 
 
         searchBar.translatesAutoresizingMaskIntoConstraints = false
         searchBar.delegate = self
-        searchBar.placeholder = "Найти модель"
+        searchBar.placeholder = "Cari model"
         searchBar.searchBarStyle = .minimal
         searchBar.backgroundImage = UIImage()
         searchBar.tintColor = Theme.accent
@@ -122,12 +122,12 @@ final class ModelPickerViewController: UIViewController, UITableViewDataSource, 
 
     private func updateFooter() {
         if isLoading {
-            footerLabel.text = "Загружаем список моделей…"
+            footerLabel.text = "Memuat daftar model…"
         } else if let error = loadError {
             footerLabel.text = error
             footerLabel.textColor = Theme.danger
         } else {
-            footerLabel.text = "Найдено моделей: \(models.count). Список можно обновить кнопкой ↻."
+            footerLabel.text = "Model ditemukan: \(models.count). Daftar dapat diperbarui dengan tombol ↻."
             footerLabel.textColor = Theme.secondaryText
         }
     }
@@ -175,7 +175,7 @@ final class ModelPickerViewController: UIViewController, UITableViewDataSource, 
                 self.updateFooter()
 
                 if !silent && merged.isEmpty {
-                    self.loadError = "Провайдер не вернул ни одной модели."
+                    self.loadError = "Penyedia tidak mengembalikan model apa pun."
                     self.updateFooter()
                 }
 
@@ -184,7 +184,7 @@ final class ModelPickerViewController: UIViewController, UITableViewDataSource, 
                 self.tableView.reloadData()
                 self.updateFooter()
                 if !silent {
-                    let alert = UIAlertController(title: "Не удалось загрузить модели",
+                    let alert = UIAlertController(title: "Gagal memuat daftar model",
                                                   message: error.localizedDescription,
                                                   preferredStyle: .alert)
                     alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
@@ -215,7 +215,7 @@ final class ModelPickerViewController: UIViewController, UITableViewDataSource, 
 
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         if section == modelsSection {
-            return "МОДЕЛИ · \(filtered.count)"
+            return "MODEL · \(filtered.count)"
         }
         return nil
     }
@@ -256,8 +256,8 @@ final class ModelPickerViewController: UIViewController, UITableViewDataSource, 
                            badgeBackground: Theme.secondaryContainer,
                            badgeForeground: Theme.onSecondaryContainer,
                            badgeFontSize: 20,
-                           title: "Своя модель",
-                           subtitle: "Ввести название вручную",
+                           title: "Model kustom",
+                           subtitle: "Masukkan nama model secara manual",
                            accessory: nil,
                            showsChevron: true)
             return cell
@@ -285,8 +285,8 @@ final class ModelPickerViewController: UIViewController, UITableViewDataSource, 
     }
 
     private func promptCustomModel() {
-        let alert = UIAlertController(title: "Своя модель",
-                                      message: "Введите идентификатор модели, например gemini-2.5-flash",
+        let alert = UIAlertController(title: "Model kustom",
+                                      message: "Masukkan ID model, misalnya gemini-2.5-flash",
                                       preferredStyle: .alert)
         alert.addTextField { field in
             field.text = self.selectedModel
@@ -294,8 +294,8 @@ final class ModelPickerViewController: UIViewController, UITableViewDataSource, 
             field.autocapitalizationType = .none
             field.autocorrectionType = .no
         }
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
-        alert.addAction(UIAlertAction(title: "Выбрать", style: .default) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Pilih", style: .default) { [weak self] _ in
             guard let self = self else { return }
             let value = alert.textFields?.first?.text?
                 .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -381,7 +381,7 @@ final class ModelChoiceCell: CardCell {
 
     func configure(model: String, selected: Bool, isFree: Bool) {
         titleLabel.text = model
-        subtitleLabel.text = isFree ? "Бесплатная модель" : "Нажмите, чтобы выбрать"
+        subtitleLabel.text = isFree ? "Model gratis" : "Ketuk untuk memilih"
         if selected {
             checkView.backgroundColor = Theme.accent
             checkView.layer.borderWidth = 0

@@ -112,10 +112,10 @@ final class MessageCell: UITableViewCell {
         } else {
             headerLabel.isHidden = false
             if message.isError {
-                headerLabel.text = "Ошибка"
+                headerLabel.text = "Kesalahan"
                 headerLabel.textColor = Theme.danger
             } else {
-                headerLabel.text = providerTitle ?? "Ассистент"
+                headerLabel.text = providerTitle ?? "Asisten"
                 headerLabel.textColor = Theme.secondaryText
             }
         }
@@ -199,7 +199,7 @@ final class MessageCell: UITableViewCell {
         let displayText = text.isEmpty ? "▍" : text + " ▍"
         messageLabel.attributedText = Markdown.render(displayText,
                                                    color: isError ? Theme.danger : Theme.primaryText)
-        headerLabel.text = isError ? "Ошибка" : (providerTitle ?? "Ассистент")
+        headerLabel.text = isError ? "Kesalahan" : (providerTitle ?? "Asisten")
         headerLabel.textColor = isError ? Theme.danger : Theme.secondaryText
     }
 

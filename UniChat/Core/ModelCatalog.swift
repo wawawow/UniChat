@@ -42,7 +42,7 @@ enum ModelCatalog {
                                               completion: @escaping (Result<[String], Error>) -> Void) {
         let base = provider.normalizedBaseURL
         guard !base.isEmpty, let url = URL(string: base + "/models") else {
-            completion(.failure(ChatError(message: "Некорректный Base URL для поиска моделей.")))
+            completion(.failure(ChatError(message: "Base URL tidak valid untuk mencari daftar model.")))
             return
         }
 
@@ -79,13 +79,13 @@ enum ModelCatalog {
             }
             guard let data = data,
                   let json = try? JSONSerialization.jsonObject(with: data, options: []) else {
-                finish(.failure(ChatError(message: "Провайдер вернул не JSON при поиске моделей.")))
+                finish(.failure(ChatError(message: "Penyedia tidak mengembalikan JSON saat memuat daftar model.")))
                 return
             }
 
             let models = parseOpenAIModels(json)
             if models.isEmpty {
-                finish(.failure(ChatError(message: "Список моделей пуст. Проверьте Base URL и ключ.")))
+                finish(.failure(ChatError(message: "Daftar model kosong. Periksa Base URL dan API key.")))
             } else {
                 finish(.success(models))
             }
@@ -141,11 +141,11 @@ enum ModelCatalog {
                                     completion: @escaping (Result<[String], Error>) -> Void) {
         let base = provider.normalizedBaseURL
         guard !base.isEmpty else {
-            completion(.failure(ChatError(message: "Не задан Base URL Gemini.")))
+            completion(.failure(ChatError(message: "Base URL Gemini belum diisi.")))
             return
         }
         guard !provider.trimmedAPIKey.isEmpty else {
-            completion(.failure(ChatError(message: "Для поиска моделей нужен API-ключ Gemini.")))
+            completion(.failure(ChatError(message: "API key Gemini diperlukan untuk memuat daftar model.")))
             return
         }
 
@@ -154,7 +154,7 @@ enum ModelCatalog {
             root += "/v1beta"
         }
         guard let url = URL(string: root + "/models") else {
-            completion(.failure(ChatError(message: "Некорректный Base URL Gemini.")))
+            completion(.failure(ChatError(message: "Base URL Gemini tidak valid.")))
             return
         }
 
@@ -185,7 +185,7 @@ enum ModelCatalog {
                   let json = try? JSONSerialization.jsonObject(with: data, options: []),
                   let object = json as? [String: Any],
                   let rawModels = object["models"] as? [[String: Any]] else {
-                finish(.failure(ChatError(message: "Gemini не вернул список моделей.")))
+                finish(.failure(ChatError(message: "Gemini tidak mengembalikan daftar model.")))
                 return
             }
 
@@ -207,7 +207,7 @@ enum ModelCatalog {
             }
 
             if models.isEmpty {
-                finish(.failure(ChatError(message: "Нет доступных моделей Gemini для этого ключа.")))
+                finish(.failure(ChatError(message: "Tidak ada model Gemini yang tersedia untuk API key ini.")))
             } else {
                 finish(.success(models.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }))
             }

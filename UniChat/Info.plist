@@ -47,9 +47,9 @@
 		<true/>
 	</dict>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>UniChat прикрепляет выбранные фото к сообщениям в чате.</string>
+	<string>UniChat melampirkan foto yang dipilih ke pesan di chat.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>UniChat делает фото и прикрепляет его к сообщению в чате.</string>
+	<string>UniChat mengambil foto dan melampirkannya ke pesan di chat.</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
 </dict>

@@ -8,10 +8,10 @@ enum ProviderKind: String, Codable {
 
     var title: String {
         switch self {
-        case .openAICompatible: return "OpenAI-совместимый"
-        case .gemini: return "Google Gemini (API-ключ)"
-        case .deepSeekAccount: return "DeepSeek (вход в аккаунт)"
-        case .geminiAccount: return "Gemini (вход в аккаунт)"
+        case .openAICompatible: return "Kompatibel OpenAI"
+        case .gemini: return "Google Gemini (API Key)"
+        case .deepSeekAccount: return "DeepSeek (Akun)"
+        case .geminiAccount: return "Gemini (Akun)"
         }
     }
 
@@ -19,8 +19,8 @@ enum ProviderKind: String, Codable {
         switch self {
         case .openAICompatible: return "OpenAI API"
         case .gemini: return "Gemini API"
-        case .deepSeekAccount: return "DeepSeek аккаунт"
-        case .geminiAccount: return "Gemini аккаунт"
+        case .deepSeekAccount: return "Akun DeepSeek"
+        case .geminiAccount: return "Akun Gemini"
         }
     }
 
@@ -72,7 +72,7 @@ struct ProviderConfig: Codable, Equatable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
-        name = try container.decodeIfPresent(String.self, forKey: .name) ?? "Провайдер"
+        name = try container.decodeIfPresent(String.self, forKey: .name) ?? "Penyedia"
         kind = try container.decodeIfPresent(ProviderKind.self, forKey: .kind) ?? .openAICompatible
         baseURL = try container.decodeIfPresent(String.self, forKey: .baseURL) ?? ""
         model = try container.decodeIfPresent(String.self, forKey: .model) ?? ""
@@ -146,17 +146,17 @@ struct ProviderConfig: Codable, Equatable {
     var accountStatusText: String {
         if kind == .deepSeekAccount {
             if !trimmedAccountToken.isEmpty {
-                return accountEmail.isEmpty ? "Аккаунт подключён" : accountEmail
+                return accountEmail.isEmpty ? "Akun terhubung" : accountEmail
             }
-            return "Войти в аккаунт"
+            return "Masuk ke akun"
         }
         if kind == .geminiAccount {
             if accountConnected {
-                return accountEmail.isEmpty ? "Аккаунт подключён" : accountEmail
+                return accountEmail.isEmpty ? "Akun terhubung" : accountEmail
             }
-            return "Войти в аккаунт"
+            return "Masuk ke akun"
         }
-        return hasAPIKey ? "Ключ сохранён" : "Нет API-ключа"
+        return hasAPIKey ? "Key tersimpan" : "Belum ada API key"
     }
 }
 
@@ -232,7 +232,7 @@ final class AppSettings {
 
         if !providers.contains(where: { $0.kind == .deepSeekAccount }) {
             providers.append(ProviderConfig(
-                name: "DeepSeek (аккаунт)",
+                name: "DeepSeek (Akun)",
                 kind: .deepSeekAccount,
                 baseURL: "https://chat.deepseek.com",
                 model: "deepseek-chat",
@@ -243,7 +243,7 @@ final class AppSettings {
 
         if !providers.contains(where: { $0.kind == .geminiAccount }) {
             providers.append(ProviderConfig(
-                name: "Gemini (аккаунт)",
+                name: "Gemini (Akun)",
                 kind: .geminiAccount,
                 baseURL: "https://gemini.google.com",
                 model: "gemini-flash",
@@ -357,14 +357,14 @@ final class AppSettings {
     static func makeDefaultProviders() -> [ProviderConfig] {
         return [
             ProviderConfig(
-                name: "DeepSeek (аккаунт)",
+                name: "DeepSeek (Akun)",
                 kind: .deepSeekAccount,
                 baseURL: "https://chat.deepseek.com",
                 model: "deepseek-chat",
                 modelPresets: ["deepseek-chat", "deepseek-reasoner"]
             ),
             ProviderConfig(
-                name: "Gemini (аккаунт)",
+                name: "Gemini (Akun)",
                 kind: .geminiAccount,
                 baseURL: "https://gemini.google.com",
                 model: "gemini-flash",
@@ -419,7 +419,7 @@ final class AppSettings {
                 ]
             ),
             ProviderConfig(
-                name: "Gemini через релей (РФ)",
+                name: "Gemini via Relay",
                 kind: .gemini,
                 baseURL: "https://your-gemini-relay.workers.dev",
                 model: "gemini-2.5-flash",

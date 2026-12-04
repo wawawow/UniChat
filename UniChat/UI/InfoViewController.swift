@@ -25,9 +25,9 @@ final class InfoViewController: UIViewController {
         view.backgroundColor = Theme.surface
 
         switch topic {
-        case .keys: title = "Ключи"
-        case .russia: title = "Gemini в РФ"
-        case .about: title = "О приложении"
+        case .keys: title = "Kunci API"
+        case .russia: title = "Relay & Akses Gemini"
+        case .about: title = "Tentang Aplikasi"
         }
 
         let textView = UITextView()
@@ -53,88 +53,86 @@ final class InfoViewController: UIViewController {
         switch topic {
         case .keys:
             return """
-            # Ключи и входы
+            # Kunci & Login
 
-            **Вход в аккаунт (без ключа)**
-            В UniChat есть два готовых провайдера: «DeepSeek (аккаунт)» и «Gemini (аккаунт)».
-            1. Откройте провайдера и нажмите строку «Аккаунт».
-            2. Войдите на настоящем сайте провайдера во встроенном браузере.
-            3. Приложение сохранит только сессию: DeepSeek — токен, Gemini — cookie браузера. Пароль нигде не сохраняется.
-            Вход можно сбросить кнопкой «Сброс» на экране входа.
+            **Login Akun (tanpa kunci API)**
+            UniChat menyediakan dua penyedia siap pakai: «DeepSeek (Akun)» dan «Gemini (Akun)».
+            1. Buka penyedia lalu ketuk baris «Akun».
+            2. Masuk di situs resmi penyedia melalui browser bawaan.
+            3. Aplikasi hanya menyimpan sesi: DeepSeek — token, Gemini — cookie browser. Kata sandi tidak pernah disimpan.
+            Sesi dapat dihapus dengan tombol «Reset» di layar login.
 
-            **Google Gemini — API-ключ**
-            1. Откройте https://aistudio.google.com/apikey
-            2. Создайте ключ (начинается с AIza…).
-            3. Вставьте ключ в провайдера «Gemini API».
+            **Google Gemini — API Key**
+            1. Buka https://aistudio.google.com/apikey
+            2. Buat kunci baru (diawali AIza…).
+            3. Tempel kunci ke penyedia «Gemini API».
 
-            **OpenRouter** — есть модели с пометкой «:free».
+            **OpenRouter** — tersedia model berlabel «:free».
             1. https://openrouter.ai → Keys → Create key.
-            2. Выберите модель с суффиксом «:free».
-            3. Вставьте ключ в провайдера «OpenRouter».
+            2. Pilih model dengan akhiran «:free».
+            3. Tempel kunci ke penyedia «OpenRouter».
 
             **DeepSeek API**
             1. https://platform.deepseek.com → API keys.
-            2. API платный, но очень дешёвый; иногда дают бонусные кредиты.
-            Для бесплатного веб-чата используйте режим «DeepSeek (аккаунт)».
+            2. API berbayar namun sangat murah; terkadang tersedia kredit bonus.
+            Untuk chat web gratis, gunakan mode «DeepSeek (Akun)».
 
             **AnyModel**
-            1. https://anymodel.org — один OpenAI-совместимый шлюз к GPT, Claude, Gemini и DeepSeek.
-            2. Base URL уже указан: https://anymodel.org/v1
-            3. Создайте ключ в кабинете и вставьте в провайдера «AnyModel».
+            1. https://anymodel.org — satu gerbang kompatibel OpenAI untuk GPT, Claude, Gemini, dan DeepSeek.
+            2. Base URL sudah terisi: https://anymodel.org/v1
+            3. Buat kunci di dasbor lalu tempel ke penyedia «AnyModel».
 
-            **Свой шлюз**
-            Любой OpenAI-совместимый сервер (включая локальную Ollama) можно добавить кнопкой «Добавить провайдера».
+            **Server Sendiri**
+            Server apa pun yang kompatibel dengan OpenAI (termasuk Ollama lokal) dapat ditambahkan via tombol «Tambah Penyedia».
             """
 
         case .russia:
             return """
-            # Gemini в РФ
+            # Relay & Akses Gemini
 
-            Прямой домен Google может быть недоступен. Есть три варианта.
+            Jika domain Google sulit diakses atau login WebView diblokir, ada tiga opsi:
 
-            **Вариант 1. Вход в аккаунт Gemini**
-            Если gemini.google.com открывается на этом устройстве, войдите через «Gemini (аккаунт)». Запросы идут внутри встроенного браузера, как на сайте.
-            Если Google не пускает встроенный браузер, используйте API-ключ или релей.
+            **Opsi 1. Login Akun Gemini**
+            Jika gemini.google.com terbuka di perangkat ini, masuk lewat «Gemini (Akun)». Permintaan berjalan di dalam browser bawaan.
+            Jika Google memblokir login browser bawaan, gunakan API Key atau Relay.
 
-            **Вариант 2. Свой релей (для API-ключа)**
-            1. Разверните Cloudflare Worker из файла Relay/gemini-relay.js (инструкция внутри файла).
-            2. Получите адрес вида https://имя.workers.dev
-            3. В настройках провайдера «Gemini API» укажите этот адрес в поле Base URL.
-            4. API-ключ остаётся ключом Google AI Studio.
+            **Opsi 2. Relay Sendiri (untuk API Key)**
+            1. Deploy Cloudflare Worker dari berkas Relay/gemini-relay.js (panduan di dalam berkas).
+            2. Dapatkan alamat seperti https://nama.workers.dev
+            3. Di pengaturan penyedia «Gemini API», masukkan alamat tersebut ke kolom Base URL.
+            4. API key tetap menggunakan kunci Google AI Studio.
 
-            Релей пропускает только запросы к generativelanguage.googleapis.com и не хранит ключи.
+            Relay hanya meneruskan permintaan ke generativelanguage.googleapis.com dan tidak menyimpan kunci.
 
-            **Вариант 3. Через OpenRouter или AnyModel**
-            У них есть модели Gemini, и они доступны без прямого подключения к Google.
-            Выберите провайдера OpenRouter или AnyModel и модель Gemini.
-
-            Учтите: использование сервисов из неподдерживаемых регионов может нарушать их условия. Ответственность за использование лежит на вас.
+            **Opsi 3. Melalui OpenRouter atau AnyModel**
+            Keduanya menyediakan model Gemini dan dapat diakses tanpa koneksi langsung ke domain Google.
+            Pilih penyedia OpenRouter atau AnyModel lalu pilih model Gemini.
             """
 
         default:
             return """
-            # UniChat 1.4.0
+            # UniChat 1.4.0 (Bahasa Indonesia)
 
-            Клиент для iOS 12 и новее. UIKit, без сторонних библиотек. Оформление — Material You.
+            Klien AI untuk iOS 12 ke atas. UIKit murni, tanpa pustaka pihak ketiga. Tampilan — Material You.
 
-            • Провайдеры: DeepSeek и Gemini со входом в обычный аккаунт, а также OpenAI-совместимые API (OpenRouter, AnyModel, DeepSeek, свои шлюзы) и Gemini API.
-            • Единый список моделей всех провайдеров прямо в чате: поиск, недавние, отметка выбора. Списки моделей подтягиваются автоматически — вводить название не нужно.
-            • Отправка фото и файлов: кнопка «+» в поле ввода. Нажмите на вложение в сообщении, чтобы открыть его в QuickLook. Вложения работают с API-провайдерами; в режиме веб-аккаунта они недоступны.
-            • Светлая и тёмная тема Material You — переключается в настройках.
-            • Улучшенный разбор ответов: подчёркивание ++текст++/==текст==, HTML-теги, LaTeX-формулы и Unicode-степени/индексы.
-            • Стриминг ответов, Markdown, история чатов. На главном экране чат можно переименовать или удалить свайпом/долгим нажатием.
-            • Токены и ключи — в Keychain, cookie аккаунтов — в защищённом хранилище WebKit. История — в Application Support, только на устройстве.
-            • Нет аналитики, рекламы и собственного сервера.
+            • Penyedia: DeepSeek dan Gemini lewat login akun biasa, serta API kompatibel OpenAI (OpenRouter, AnyModel, DeepSeek, server sendiri) dan Gemini API.
+            • Daftar model terpadu langsung di layar chat: pencarian, terbaru, dan penanda pilihan. Daftar model dimuat otomatis.
+            • Kirim foto & berkas: tombol «+» di kolom input. Ketuk lampiran pada pesan untuk membukanya di QuickLook. Lampiran hanya aktif untuk penyedia API.
+            • Tema terang & gelap Material You — dapat diubah di Pengaturan.
+            • Parsing jawaban kaya: garis bawah ++teks++/==teks==, tag HTML, rumus LaTeX, dan pangkat/indeks Unicode.
+            • Streaming jawaban, Markdown, riwayat chat. Di beranda, chat bisa diganti nama atau dihapus dengan geser/tekan lama.
+            • Token & kunci di Keychain, cookie akun di penyimpanan aman WebKit. Riwayat di Application Support, tersimpan lokal saja.
+            • Tanpa analitik, iklan, atau server perantara bawaan.
 
-            **Как это работает**
-            • DeepSeek: вход выполняется на chat.deepseek.com, затем приложение обращается к тем же endpoint'ам, что и сайт, включая proof-of-work.
-            • Gemini: запросы выполняются внутри залогиненного WKWebView, поэтому cookie Google отправляет сам WebKit.
+            **Cara Kerja**
+            • DeepSeek: login dilakukan di chat.deepseek.com, lalu aplikasi memanggil endpoint situs termasuk proof-of-work.
+            • Gemini: permintaan dikirim dari dalam WKWebView yang sudah login, sehingga cookie Google dikirim langsung oleh WebKit.
 
-            **Ограничения**
-            • Это неофициальные клиенты к веб-версиям сервисов. Аккаунт может быть ограничен провайдером; используйте на свой риск.
-            • Google может блокировать вход во встроенном браузере. Тогда доступен режим с API-ключом.
-            • Названия моделей у провайдеров меняются — модель можно ввести вручную.
-            • Для сборки нужен Mac с Xcode. Минимальная цель — iOS 12.0.
+            **Batasan**
+            • Ini klien tidak resmi untuk layanan web tersebut. Gunakan dengan risiko sendiri.
+            • Google dapat memblokir login di browser bawaan; jika terjadi, gunakan mode API Key.
+            • Nama model dapat berubah — model dapat diisi manual.
+            • Minimum target sistem: iOS 12.0.
             """
         }
     }

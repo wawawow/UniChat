@@ -97,7 +97,7 @@ final class GeminiActiveRequest: CancellableTask {
         guard !finished else { return }
         cancelled = true
         onCancel?()
-        finish(ChatError(message: "Запрос отменён."))
+        finish(ChatError(message: "Permintaan dibatalkan."))
     }
 }
 
@@ -141,7 +141,7 @@ final class GeminiWebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
         prepare { result in
             switch result {
             case .success:
-                completion(.success("Аккаунт Gemini подключён."))
+                completion(.success("Akun Gemini terhubung."))
             case .failure(let error):
                 completion(.failure(error))
             }
@@ -159,10 +159,10 @@ final class GeminiWebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
             let waiters = self.prepareWaiters
             self.prepareWaiters.removeAll()
             for waiter in waiters {
-                waiter(.failure(ChatError(message: "Сессия Gemini обновлена. Попробуйте ещё раз.")))
+                waiter(.failure(ChatError(message: "Sesi Gemini diperbarui. Silakan coba lagi.")))
             }
 
-            self.activeRequest?.finish(ChatError(message: "Сессия Gemini обновлена."))
+            self.activeRequest?.finish(ChatError(message: "Sesi Gemini diperbarui."))
             self.activeRequest = nil
 
             self.webView?.stopLoading()
@@ -176,7 +176,7 @@ final class GeminiWebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
         isReady = false
 
         guard let url = URL(string: "https://gemini.google.com/app") else {
-            finishPrepare(.failure(ChatError(message: "Некорректный адрес Gemini.")))
+            finishPrepare(.failure(ChatError(message: "Alamat Gemini tidak valid.")))
             return
         }
 
@@ -230,7 +230,7 @@ final class GeminiWebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
         let item = DispatchWorkItem { [weak self] in
             guard let self = self, self.isPreparing else { return }
             self.finishPrepare(.failure(ChatError(
-                message: "Не удалось открыть Gemini. Проверьте интернет/VPN и войдите в аккаунт."
+                message: "Gagal membuka Gemini. Periksa internet/VPN lalu masuk ke akun."
             )))
         }
         prepareTimeout = item
@@ -303,7 +303,7 @@ final class GeminiWebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
 
         onMain {
             if self.activeRequest != nil {
-                token.finish(ChatError(message: "Предыдущий запрос Gemini ещё выполняется."))
+                token.finish(ChatError(message: "Permintaan Gemini sebelumnya masih berjalan."))
                 return
             }
 
@@ -330,7 +330,7 @@ final class GeminiWebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
 
     fileprivate func startGeneration(token: GeminiActiveRequest) {
         guard let view = webView else {
-            token.finish(ChatError(message: "Gemini WebView недоступен."))
+            token.finish(ChatError(message: "WebView Gemini tidak tersedia."))
             return
         }
         guard !token.cancelled, !token.finished else { return }
@@ -357,13 +357,13 @@ final class GeminiWebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
                 if let self = self, self.activeRequest?.id == token.id {
                     self.activeRequest = nil
                 }
-                token.finish(ChatError(message: "Gemini: не удалось запустить запрос. " + error.localizedDescription))
+                token.finish(ChatError(message: "Gemini: gagal menjalankan permintaan. " + error.localizedDescription))
             }
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 180) {
             if !token.finished {
-                token.finish(ChatError(message: "Gemini не ответил за 3 минуты. Попробуйте ещё раз."))
+                token.finish(ChatError(message: "Gemini tidak merespons dalam 3 menit. Coba lagi."))
             }
         }
     }
@@ -424,11 +424,11 @@ final class GeminiWebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
                 token.model = .auto
                 startGeneration(token: token)
             } else {
-                token.finish(ChatError(message: "Gemini не вернул текст. Попробуйте ещё раз."))
+                token.finish(ChatError(message: "Gemini tidak mengembalikan teks. Coba lagi."))
             }
 
         case "error":
-            let text = body["message"] as? String ?? "Ошибка Gemini."
+            let text = body["message"] as? String ?? "Kesalahan Gemini."
             let code = (body["code"] as? NSNumber)?.intValue ?? 0
 
             if code == 1052 && !token.retried && !token.receivedText {
@@ -438,7 +438,7 @@ final class GeminiWebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
                 return
             }
 
-            if code == 401 || code == 403 || text.contains("Сессия Gemini") {
+            if code == 401 || code == 403 || text.contains("Sesi Gemini") {
                 markDisconnected()
             }
             token.finish(ChatError(message: text))
@@ -570,12 +570,12 @@ final class GeminiWebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
 
       function errorFor(code) {
         switch (code) {
-          case 1013: return 'Временная ошибка Gemini (1013). Попробуйте ещё раз.';
-          case 1037: return 'Закончился лимит Gemini для этой модели. Выберите другую модель или подождите.';
-          case 1050: return 'Модель не совпадает с историей чата. Начните новый чат.';
-          case 1052: return 'Модель недоступна для этого аккаунта. Выберите другую модель.';
-          case 1060: return 'Google временно заблокировал IP. Попробуйте VPN или подождите.';
-          default: return 'Gemini вернул ошибку ' + code + '.';
+          case 1013: return 'Kesalahan sementara Gemini (1013). Silakan coba lagi.';
+          case 1037: return 'Kuota Gemini untuk model ini habis. Pilih model lain atau tunggu sebentar.';
+          case 1050: return 'Model tidak sesuai dengan riwayat chat. Mulai chat baru.';
+          case 1052: return 'Model tidak tersedia untuk akun ini. Pilih model lain.';
+          case 1060: return 'Google memblokir IP sementara. Coba VPN atau tunggu sebentar.';
+          default: return 'Gemini mengembalikan kesalahan ' + code + '.';
         }
       }
 
@@ -724,7 +724,7 @@ final class GeminiWebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
           var sessionID = data && data.FdrFJe ? String(data.FdrFJe) : '';
           var buildLabel = data && data.cfb2h ? String(data.cfb2h) : '';
           if (!at) {
-            finish(state, 'Сессия Gemini не найдена. Войдите в аккаунт снова.', 401);
+            finish(state, 'Sesi Gemini tidak ditemukan. Silakan login ulang.', 401);
             return;
           }
 
@@ -815,16 +815,16 @@ final class GeminiWebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
             var responseURL = '';
             try { responseURL = xhr.responseURL || ''; } catch (e) {}
             if (responseURL.indexOf('accounts.google.com') >= 0) {
-              finish(state, 'Сессия Gemini истекла. Войдите в аккаунт снова.', 401);
+              finish(state, 'Sesi Gemini berakhir. Silakan login ulang.', 401);
               return;
             }
 
             if (xhr.status === 401 || xhr.status === 403) {
-              finish(state, 'Сессия Gemini истекла. Войдите в аккаунт снова.', xhr.status);
+              finish(state, 'Sesi Gemini berakhir. Silakan login ulang.', xhr.status);
               return;
             }
             if (xhr.status === 429) {
-              finish(state, 'Слишком много запросов к Gemini. Подождите немного.', 429);
+              finish(state, 'Terlalu banyak permintaan ke Gemini. Tunggu sebentar.', 429);
               return;
             }
             if (xhr.status >= 400) {
@@ -832,20 +832,20 @@ final class GeminiWebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKSc
               return;
             }
             if (xhr.status === 0) {
-              finish(state, 'Сетевая ошибка Gemini.', 0);
+              finish(state, 'Kesalahan jaringan Gemini.', 0);
               return;
             }
             if (!state.sawText) {
-              finish(state, 'Gemini не вернул текст. Попробуйте ещё раз.', 0);
+              finish(state, 'Gemini tidak mengembalikan teks. Coba lagi.', 0);
               return;
             }
             finish(state, null, 0);
           };
           xhr.onerror = function() {
-            finish(state, 'Сетевая ошибка Gemini.', 0);
+            finish(state, 'Kesalahan jaringan Gemini.', 0);
           };
           xhr.ontimeout = function() {
-            finish(state, 'Таймаут Gemini.', 0);
+            finish(state, 'Waktu habis Gemini.', 0);
           };
 
           xhr.timeout = 180000;

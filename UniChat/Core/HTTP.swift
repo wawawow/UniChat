@@ -13,19 +13,19 @@ struct ChatError: LocalizedError {
         let hint: String
         switch status {
         case 400:
-            hint = "Провайдер отклонил запрос (400). Проверьте название модели и параметры."
+            hint = "Penyedia menolak permintaan (400). Periksa nama model dan parameter."
         case 401:
-            hint = "Неверный или отсутствующий API-ключ (401)."
+            hint = "API key tidak valid atau belum diisi (401)."
         case 402:
-            hint = "Закончились средства на счёте провайдера (402)."
+            hint = "Saldo pada akun penyedia habis (402)."
         case 403:
-            hint = "Доступ запрещён (403). Проверьте ключ и доступность модели."
+            hint = "Akses ditolak (403). Periksa API key dan ketersediaan model."
         case 404:
-            hint = "Не найдено (404). Проверьте Base URL и название модели."
+            hint = "Tidak ditemukan (404). Periksa Base URL dan nama model."
         case 429:
-            hint = "Слишком много запросов или исчерпан лимит (429). Попробуйте позже."
+            hint = "Terlalu banyak permintaan atau batas limit tercapai (429). Coba lagi nanti."
         case 500...599:
-            hint = "Ошибка на стороне провайдера (HTTP \(status))."
+            hint = "Kesalahan di sisi penyedia (HTTP \(status))."
         default:
             hint = "HTTP \(status)."
         }
@@ -36,26 +36,26 @@ struct ChatError: LocalizedError {
     static func network(_ error: Error) -> ChatError {
         let nsError = error as NSError
         guard nsError.domain == NSURLErrorDomain else {
-            return ChatError(message: "Ошибка: \(nsError.localizedDescription)")
+            return ChatError(message: "Kesalahan: \(nsError.localizedDescription)")
         }
 
         switch nsError.code {
         case NSURLErrorNotConnectedToInternet:
-            return ChatError(message: "Нет подключения к интернету.")
+            return ChatError(message: "Tidak ada koneksi internet.")
         case NSURLErrorTimedOut:
-            return ChatError(message: "Превышено время ожидания. Проверьте сеть или релей.")
+            return ChatError(message: "Waktu koneksi habis. Periksa jaringan atau relay.")
         case NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed:
-            return ChatError(message: "Не удалось найти сервер. Домен может быть заблокирован — укажите релей (см. «Настройки»).")
+            return ChatError(message: "Server tidak ditemukan. Domain mungkin diblokir — atur relay (lihat Pengaturan).")
         case NSURLErrorCannotConnectToHost:
-            return ChatError(message: "Не удалось подключиться к серверу. Возможно, он заблокирован или недоступен. Используйте релей.")
+            return ChatError(message: "Gagal terhubung ke server. Mungkin diblokir atau tidak tersedia. Gunakan relay.")
         case NSURLErrorNetworkConnectionLost:
-            return ChatError(message: "Соединение потеряно. Попробуйте ещё раз.")
+            return ChatError(message: "Koneksi terputus. Silakan coba lagi.")
         case NSURLErrorSecureConnectionFailed, NSURLErrorServerCertificateUntrusted:
-            return ChatError(message: "Ошибка TLS/сертификата. Проверьте адрес релея.")
+            return ChatError(message: "Kesalahan TLS/sertifikat. Periksa alamat relay.")
         case NSURLErrorCancelled:
-            return ChatError(message: "Запрос отменён.")
+            return ChatError(message: "Permintaan dibatalkan.")
         default:
-            return ChatError(message: "Сетевая ошибка: \(nsError.localizedDescription)")
+            return ChatError(message: "Kesalahan jaringan: \(nsError.localizedDescription)")
         }
     }
 }
@@ -112,7 +112,7 @@ final class StreamingSession: NSObject, URLSessionDataDelegate, CancellableTask 
     }
 
     func cancel() {
-        finish(ChatError(message: "Запрос отменён."))
+        finish(ChatError(message: "Permintaan dibatalkan."))
     }
 
     private func finish(_ error: Error?) {

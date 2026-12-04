@@ -257,6 +257,7 @@ final class BalanceStore {
             .replacingOccurrences(of: "usd", with: "")
             .replacingOccurrences(of: "tokens", with: "")
             .replacingOccurrences(of: "токенов", with: "")
+            .replacingOccurrences(of: "token", with: "")
             .replacingOccurrences(of: "%", with: "")
         value = value.trimmingCharacters(in: CharacterSet(charactersIn: "\"'{}[]:;"))
         return Double(value)

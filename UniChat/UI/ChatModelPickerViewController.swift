@@ -54,10 +54,10 @@ final class ChatModelPickerViewController: UIViewController, UITableViewDataSour
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        title = "Модели"
+        title = "Model"
         navigationItem.largeTitleDisplayMode = .never
         view.backgroundColor = Theme.surface
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Ключи",
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Kunci",
                                                             style: .plain,
                                                             target: self,
                                                             action: #selector(openSettings))
@@ -110,7 +110,7 @@ final class ChatModelPickerViewController: UIViewController, UITableViewDataSour
 
         searchBar.translatesAutoresizingMaskIntoConstraints = false
         searchBar.delegate = self
-        searchBar.placeholder = "Поиск моделей"
+        searchBar.placeholder = "Cari model"
         searchBar.searchBarStyle = .minimal
         searchBar.backgroundImage = UIImage()
         searchBar.tintColor = Theme.accent
@@ -141,11 +141,11 @@ final class ChatModelPickerViewController: UIViewController, UITableViewDataSour
 
     private func updateFooter() {
         if isLoading {
-            footerLabel.text = "Обновляем списки моделей…"
+            footerLabel.text = "Memperbarui daftar model…"
             return
         }
         let total = sections.reduce(0) { $0 + $1.entries.count }
-        footerLabel.text = "Моделей: \(total). Списки загружаются автоматически; потяните вниз, чтобы обновить."
+        footerLabel.text = "Jumlah model: \(total). Daftar dimuat otomatis; tarik ke bawah untuk menyegarkan."
     }
 
     private func makeEmptyView() -> UIView {
@@ -157,12 +157,12 @@ final class ChatModelPickerViewController: UIViewController, UITableViewDataSour
         label.textAlignment = .center
         label.font = UIFont.systemFont(ofSize: 15)
         label.textColor = Theme.secondaryText
-        label.text = "Пока нет моделей.\nДобавьте провайдера и ключ —\nсписок загрузится сам."
+        label.text = "Belum ada model.\nTambahkan penyedia dan API key —\ndaftar akan dimuat otomatis."
         container.addSubview(label)
 
         let button = UIButton(type: .system)
         button.translatesAutoresizingMaskIntoConstraints = false
-        button.setTitle("Открыть настройки", for: .normal)
+        button.setTitle("Buka Pengaturan", for: .normal)
         button.setTitleColor(Theme.onPrimaryContainer, for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
         button.backgroundColor = Theme.primaryContainer
@@ -211,7 +211,7 @@ final class ChatModelPickerViewController: UIViewController, UITableViewDataSour
         }
         let filteredRecent = recent.filter(matches)
         if !filteredRecent.isEmpty {
-            result.append(Section(title: "Недавние", entries: filteredRecent))
+            result.append(Section(title: "Terbaru", entries: filteredRecent))
         }
 
         // Провайдеры
@@ -229,7 +229,7 @@ final class ChatModelPickerViewController: UIViewController, UITableViewDataSour
             }
             guard !entries.isEmpty else { continue }
 
-            let suffix = provider.isReady ? "" : " · нужен ключ"
+            let suffix = provider.isReady ? "" : " · butuh key"
             result.append(Section(title: provider.name + suffix, entries: entries))
         }
 
@@ -344,7 +344,7 @@ final class ChatModelPickerViewController: UIViewController, UITableViewDataSour
 
         let entry = sections[indexPath.section].entries[indexPath.row]
         if entry.isCustom {
-            cell.configure(title: "Своя модель…",
+            cell.configure(title: "Model kustom…",
                            provider: entry.provider.name,
                            isFree: false,
                            isSelected: false)
@@ -382,17 +382,17 @@ final class ChatModelPickerViewController: UIViewController, UITableViewDataSour
     }
 
     private func promptCustomModel(provider: ProviderConfig) {
-        let alert = UIAlertController(title: "Своя модель",
+        let alert = UIAlertController(title: "Model Kustom",
                                       message: provider.name,
                                       preferredStyle: .alert)
         alert.addTextField { field in
-            field.placeholder = "например, gpt-4o-mini"
+            field.placeholder = "misalnya, gemini-2.5-flash"
             field.text = provider.model
             field.autocapitalizationType = .none
             field.autocorrectionType = .no
         }
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
-        alert.addAction(UIAlertAction(title: "Выбрать", style: .default) { [weak self, weak alert] _ in
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Pilih", style: .default) { [weak self, weak alert] _ in
             guard let self = self else { return }
             let value = (alert?.textFields?.first?.text ?? "")
                 .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -532,7 +532,7 @@ final class UnifiedModelCell: CardCell {
         titleLabel.text = title
         titleLabel.textColor = isSelected ? Theme.accent : Theme.primaryText
         providerLabel.text = provider
-        freeBadge.text = "Бесплатно"
+        freeBadge.text = "Gratis"
         freeBadge.isHidden = !isFree
         checkLabel.isHidden = !isSelected
     }

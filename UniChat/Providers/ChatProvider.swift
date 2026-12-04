@@ -102,7 +102,7 @@ enum ConnectionTester {
             let body = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
 
             if status >= 200 && status < 300 {
-                finish(.success("Подключение успешно (HTTP \(status))."))
+                finish(.success("Koneksi berhasil (HTTP \(status))."))
             } else {
                 finish(.failure(ChatError.http(status: status, body: body)))
             }
@@ -122,7 +122,7 @@ enum ConnectionTester {
             request.setValue(value, forHTTPHeaderField: key)
         }
         guard let data = try? JSONSerialization.data(withJSONObject: body, options: []) else {
-            completion(.failure(ChatError(message: "Не удалось собрать тестовый запрос.")))
+            completion(.failure(ChatError(message: "Gagal membuat permintaan uji.")))
             return
         }
         request.httpBody = data
@@ -141,7 +141,7 @@ enum ConnectionTester {
             let responseBody = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
 
             if status >= 200 && status < 300 {
-                finish(.success("Модель ответила (HTTP \(status))."))
+                finish(.success("Model merespons (HTTP \(status))."))
             } else {
                 finish(.failure(ChatError.http(status: status, body: responseBody)))
             }

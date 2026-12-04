@@ -22,18 +22,18 @@ final class GeminiAccountProvider: ChatProvider {
                     onFinish: @escaping (Error?) -> Void) -> CancellableTask? {
 
         guard ready else {
-            onFinish(ChatError(message: "Войдите в аккаунт Gemini в настройках провайдера."))
+            onFinish(ChatError(message: "Masuk ke akun Gemini di pengaturan penyedia."))
             return nil
         }
 
         if chat.usableMessages.contains(where: { !$0.attachments.isEmpty }) {
-            onFinish(ChatError(message: "Фото и файлы недоступны в режиме входа в аккаунт. Используйте API-провайдера — OpenRouter, AnyModel или Gemini API."))
+            onFinish(ChatError(message: "Foto dan berkas tidak tersedia di mode login akun. Gunakan penyedia API — OpenRouter, AnyModel, atau Gemini API."))
             return nil
         }
 
         let prompt = AccountPrompt.build(chat)
         guard !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            onFinish(ChatError(message: "Пустой запрос к Gemini."))
+            onFinish(ChatError(message: "Permintaan ke Gemini kosong."))
             return nil
         }
 
@@ -48,7 +48,7 @@ final class GeminiAccountProvider: ChatProvider {
 
     func testConnection(completion: @escaping (Result<String, Error>) -> Void) {
         guard ready else {
-            completion(.failure(ChatError(message: "Войдите в аккаунт Gemini.")))
+            completion(.failure(ChatError(message: "Silakan login ke akun Gemini.")))
             return
         }
 

@@ -12,7 +12,7 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        title = "Настройки"
+        title = "Pengaturan"
         navigationItem.largeTitleDisplayMode = .always
         view.backgroundColor = Theme.surface
 
@@ -71,20 +71,20 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
 
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch section {
-        case 0: return "ПРОВАЙДЕРЫ"
-        case 1: return "ОФОРМЛЕНИЕ"
-        default: return "СПРАВКА"
+        case 0: return "PENYEDIA AI"
+        case 1: return "TAMPILAN"
+        default: return "BANTUAN"
         }
     }
 
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         switch section {
         case 0:
-            return "Ключи и токены аккаунтов хранятся только на этом устройстве. Вход в DeepSeek и Gemini выполняется на настоящих сайтах провайдеров."
+            return "API key dan token akun hanya disimpan di perangkat ini. Login DeepSeek dan Gemini dilakukan langsung di situs resmi penyedia."
         case 1:
-            return "Тёмная тема применяется сразу ко всему интерфейсу."
+            return "Tema gelap langsung diterapkan ke seluruh antarmuka."
         default:
-            return "UniChat 1.4.0 · iOS 12+ · Material You · без аналитики и собственного сервера."
+            return "UniChat 1.4.0 · iOS 12+ · Material You · tanpa analitik dan server perantara."
         }
     }
 
@@ -103,9 +103,9 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
         switch section {
-        case 0: label.text = "ПРОВАЙДЕРЫ"
-        case 1: label.text = "ОФОРМЛЕНИЕ"
-        default: label.text = "СПРАВКА"
+        case 0: label.text = "PENYEDIA AI"
+        case 1: label.text = "TAMPILAN"
+        default: label.text = "BANTUAN"
         }
         label.font = UIFont.systemFont(ofSize: 12, weight: .semibold)
         label.textColor = Theme.accent
@@ -149,13 +149,13 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
                 var accessory: String?
                 if provider.kind.isAccount {
                     subtitle = provider.accountStatusText
-                    accessory = provider.isReady ? "Готов" : "Войти"
+                    accessory = provider.isReady ? "Siap" : "Masuk"
                 } else {
                     if provider.trimmedAPIKey.isEmpty {
-                        subtitle = provider.kind.shortTitle + " · " + provider.model + " · нет ключа"
-                        accessory = "Нет ключа"
+                        subtitle = provider.kind.shortTitle + " · " + provider.model + " · belum ada key"
+                        accessory = "Tanpa key"
                     } else {
-                        accessory = "Готов"
+                        accessory = "Siap"
                     }
                 }
 
@@ -166,10 +166,10 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
                             parts.append("≈" + BalanceFormat.usd(usd))
                         }
                         if let tokens = snapshot.remainingTokens {
-                            parts.append(BalanceFormat.tokens(tokens) + " токенов")
+                            parts.append(BalanceFormat.tokens(tokens) + " token")
                         }
                         if !parts.isEmpty {
-                            subtitle = "Баланс: " + parts.joined(separator: " · ")
+                            subtitle = "Saldo: " + parts.joined(separator: " · ")
                         }
                     }
                     if let price = BalanceStore.shared.price(for: provider.id, model: provider.model) {
@@ -191,8 +191,8 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
                                badgeBackground: Theme.secondaryContainer,
                                badgeForeground: Theme.onSecondaryContainer,
                                badgeFontSize: 20,
-                               title: "Добавить провайдера",
-                               subtitle: "API-ключ или вход в аккаунт",
+                               title: "Tambah Penyedia",
+                               subtitle: "API Key atau login akun",
                                accessory: nil,
                                titleColor: Theme.accent,
                                showsChevron: true)
@@ -204,16 +204,16 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
             cell.configure(badgeText: Theme.isDark ? "☾" : "☀",
                            badgeBackground: Theme.secondaryContainer,
                            badgeForeground: Theme.onSecondaryContainer,
-                           title: "Тёмная тема",
-                           subtitle: Theme.isDark ? "Включена" : "Выключена",
-                           accessory: Theme.isDark ? "Вкл" : "Выкл",
+                           title: "Tema Gelap",
+                           subtitle: Theme.isDark ? "Aktif" : "Nonaktif",
+                           accessory: Theme.isDark ? "Aktif" : "Mati",
                            showsChevron: true)
             return cell
         }
 
         let badges = ["?", "↗", "i"]
-        let titles = ["Как получить бесплатные ключи", "Gemini и работа в РФ", "О приложении"]
-        let subtitles = ["Инструкции по ключам и аккаунтам", "VPN, релей или OpenRouter", "Версия, принципы, ограничения"]
+        let titles = ["Cara mendapatkan kunci gratis", "Relay & akses Gemini", "Tentang aplikasi"]
+        let subtitles = ["Panduan API key & login akun", "VPN, relay, atau OpenRouter", "Versi, prinsip, batasan"]
         cell.configure(badgeText: badges[indexPath.row],
                        badgeBackground: Theme.toneColor(for: indexPath.row + 2),
                        badgeForeground: Theme.primaryText,
@@ -268,11 +268,11 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
     }
 
     private func showAddProviderMenu(sourceView: UIView?) {
-        let alert = UIAlertController(title: "Тип провайдера", message: nil, preferredStyle: .actionSheet)
+        let alert = UIAlertController(title: "Tipe Penyedia", message: nil, preferredStyle: .actionSheet)
 
-        alert.addAction(UIAlertAction(title: "DeepSeek — вход в аккаунт", style: .default) { _ in
+        alert.addAction(UIAlertAction(title: "DeepSeek — Login Akun", style: .default) { _ in
             let provider = ProviderConfig(
-                name: "DeepSeek (аккаунт)",
+                name: "DeepSeek (Akun)",
                 kind: .deepSeekAccount,
                 baseURL: "https://chat.deepseek.com",
                 model: "deepseek-chat",
@@ -281,9 +281,9 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
             self.openEditor(with: provider)
         })
 
-        alert.addAction(UIAlertAction(title: "Gemini — вход в аккаунт", style: .default) { _ in
+        alert.addAction(UIAlertAction(title: "Gemini — Login Akun", style: .default) { _ in
             let provider = ProviderConfig(
-                name: "Gemini (аккаунт)",
+                name: "Gemini (Akun)",
                 kind: .geminiAccount,
                 baseURL: "https://gemini.google.com",
                 model: "gemini-flash",
@@ -292,9 +292,9 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
             self.openEditor(with: provider)
         })
 
-        alert.addAction(UIAlertAction(title: "OpenAI-совместимый API", style: .default) { _ in
+        alert.addAction(UIAlertAction(title: "API Kompatibel OpenAI", style: .default) { _ in
             let provider = ProviderConfig(
-                name: "Свой API",
+                name: "API Kustom",
                 kind: .openAICompatible,
                 baseURL: "https://api.openai.com/v1",
                 model: "gpt-4o-mini",
@@ -303,9 +303,9 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
             self.openEditor(with: provider)
         })
 
-        alert.addAction(UIAlertAction(title: "Google Gemini — API-ключ", style: .default) { _ in
+        alert.addAction(UIAlertAction(title: "Google Gemini — API Key", style: .default) { _ in
             let provider = ProviderConfig(
-                name: "Gemini (свой)",
+                name: "Gemini (API)",
                 kind: .gemini,
                 baseURL: "https://generativelanguage.googleapis.com",
                 model: "gemini-2.5-flash",
@@ -314,7 +314,7 @@ final class SettingsViewController: UIViewController, UITableViewDataSource, UIT
             self.openEditor(with: provider)
         })
 
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
         alert.popoverPresentationController?.sourceView = sourceView ?? view
         alert.popoverPresentationController?.sourceRect = sourceView?.bounds ?? view.bounds
         present(alert, animated: true, completion: nil)

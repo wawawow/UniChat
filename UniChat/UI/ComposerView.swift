@@ -74,7 +74,7 @@ final class ComposerView: UIView, UITextViewDelegate {
         addSubview(textView)
 
         placeholderLabel.translatesAutoresizingMaskIntoConstraints = false
-        placeholderLabel.text = "Сообщение…"
+        placeholderLabel.text = "Tulis pesan…"
         placeholderLabel.font = Theme.bodyFont
         placeholderLabel.textColor = Theme.secondaryText
         placeholderLabel.isUserInteractionEnabled = false

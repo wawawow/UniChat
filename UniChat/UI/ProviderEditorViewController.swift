@@ -39,11 +39,11 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        title = isNew ? "Новый провайдер" : draft.name
+        title = isNew ? "Penyedia Baru" : draft.name
         navigationItem.largeTitleDisplayMode = .never
         view.backgroundColor = Theme.surface
 
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Сохранить",
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Simpan",
                                                             style: .done,
                                                             target: self,
                                                             action: #selector(saveTapped))
@@ -120,9 +120,9 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
         switch section {
-        case 0: label.text = "ОСНОВНОЕ"
-        case 1: label.text = "МОДЕЛИ И ПОВЕДЕНИЕ"
-        default: label.text = "ПОДКЛЮЧЕНИЕ"
+        case 0: label.text = "UTAMA"
+        case 1: label.text = "MODEL & PERILAKU"
+        default: label.text = "KONEKSI"
         }
         label.font = UIFont.systemFont(ofSize: 12, weight: .semibold)
         label.textColor = Theme.accent
@@ -146,7 +146,7 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
         label.numberOfLines = 0
         label.font = UIFont.systemFont(ofSize: 11)
         label.textColor = Theme.secondaryText
-        label.text = "Список моделей загружается с сервера провайдера. Системный промпт задаёт поведение модели. Доп. заголовки — по одному на строку в формате «Key: Value» (OpenRouter: HTTP-Referer, X-Title)."
+        label.text = "Daftar model dimuat dari server penyedia. Prompt sistem mengatur perilaku model. Header tambahan ditulis satu per baris dalam format «Key: Value» (OpenRouter: HTTP-Referer, X-Title)."
         container.addSubview(label)
 
         NSLayoutConstraint.activate([
@@ -162,20 +162,20 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
         if indexPath.section == 0 {
             switch indexPath.row {
             case 0:
-                return makeTextFieldCell(title: "Название",
+                return makeTextFieldCell(title: "Nama",
                                          text: draft.name,
-                                         placeholder: "Например, OpenRouter",
+                                         placeholder: "Misalnya, OpenRouter",
                                          tag: textFieldTagName,
                                          secure: false)
             case 1:
-                return makeValueCell(title: "Тип", value: draft.kind.shortTitle)
+                return makeValueCell(title: "Tipe", value: draft.kind.shortTitle)
             default:
                 break
             }
 
             if draft.kind.isAccount {
                 if indexPath.row == 2 {
-                    return makeTextFieldCell(title: "Модель",
+                    return makeTextFieldCell(title: "Model",
                                              text: draft.model,
                                              placeholder: "gemini-flash",
                                              tag: textFieldTagModel,
@@ -193,17 +193,17 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
             }
 
             if indexPath.row == 3 {
-                return makeTextFieldCell(title: "Модель",
+                return makeTextFieldCell(title: "Model",
                                          text: draft.model,
                                          placeholder: draft.model.isEmpty
-                                            ? "Загрузится автоматически"
+                                            ? "Dimuat otomatis"
                                             : "gpt-4o-mini",
                                          tag: textFieldTagModel,
                                          secure: false)
             }
 
-            let placeholder = draft.hasAPIKey ? "Ключ сохранён — введите новый" : "Вставьте API-ключ"
-            return makeTextFieldCell(title: "API-ключ",
+            let placeholder = draft.hasAPIKey ? "Key tersimpan — isi untuk ganti" : "Tempel API key"
+            return makeTextFieldCell(title: "API Key",
                                      text: pendingKey,
                                      placeholder: placeholder,
                                      tag: textFieldTagKey,
@@ -215,18 +215,18 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
                 return makeModelsCell()
             }
             if indexPath.row == 1 {
-                return makeTextViewCell(title: "Системный промпт",
+                return makeTextViewCell(title: "Prompt Sistem",
                                         text: draft.systemPrompt,
                                         tag: textViewTagSystem)
             }
-            return makeTextViewCell(title: "Доп. заголовки",
+            return makeTextViewCell(title: "Header Tambahan",
                                     text: ProviderEditorViewController.serializeHeaders(draft.extraHeaders),
                                     tag: textViewTagHeaders)
         }
 
         if indexPath.row == 0 {
             let cell = MaterialActionCell(style: .default, reuseIdentifier: nil)
-            cell.configure(title: isTesting ? "Проверяем…" : "Проверить подключение",
+            cell.configure(title: isTesting ? "Memeriksa…" : "Uji Koneksi",
                            color: Theme.accent)
             if isTesting {
                 let spinner = UIActivityIndicatorView(style: .gray)
@@ -242,7 +242,7 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
         }
 
         let cell = MaterialActionCell(style: .default, reuseIdentifier: nil)
-        cell.configure(title: "Удалить провайдера", color: Theme.danger)
+        cell.configure(title: "Hapus Penyedia", color: Theme.danger)
         return cell
     }
 
@@ -347,7 +347,7 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
 
         let title = UILabel()
         title.translatesAutoresizingMaskIntoConstraints = false
-        title.text = "Аккаунт"
+        title.text = "Akun"
         title.font = UIFont.systemFont(ofSize: 13, weight: .medium)
         title.textColor = Theme.secondaryText
         cell.cardView.addSubview(title)
@@ -389,17 +389,17 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
         let subtitle: String
         if ModelCatalog.supportsDiscovery(draft.kind) {
             if draft.modelPresets.isEmpty {
-                subtitle = "Список загрузится автоматически"
+                subtitle = "Daftar dimuat otomatis"
             } else {
-                subtitle = "\(draft.modelPresets.count) в списке · автопоиск доступен"
+                subtitle = "\(draft.modelPresets.count) tersedia · muat otomatis aktif"
             }
         } else {
-            subtitle = "\(draft.modelPresets.count) моделей аккаунта"
+            subtitle = "\(draft.modelPresets.count) model akun"
         }
         cell.configure(badgeText: badgeText,
                        badgeBackground: Theme.primaryContainer,
                        badgeForeground: Theme.onPrimaryContainer,
-                       title: "Модели",
+                       title: "Model",
                        subtitle: subtitle,
                        accessory: nil,
                        showsChevron: true)
@@ -539,7 +539,7 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
     }
 
     private func showTypeMenu(sourceView: UIView?) {
-        let alert = UIAlertController(title: "Тип провайдера", message: nil, preferredStyle: .actionSheet)
+        let alert = UIAlertController(title: "Tipe Penyedia", message: nil, preferredStyle: .actionSheet)
         let kinds: [ProviderKind] = [.deepSeekAccount, .geminiAccount, .openAICompatible, .gemini]
         for kind in kinds {
             let mark = draft.kind == kind ? "✓ " : ""
@@ -547,7 +547,7 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
                 self.changeKind(to: kind)
             })
         }
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
         alert.popoverPresentationController?.sourceView = sourceView ?? view
         alert.popoverPresentationController?.sourceRect = sourceView?.bounds ?? view.bounds
         present(alert, animated: true, completion: nil)
@@ -626,11 +626,11 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
         applyFields()
 
         guard !draft.name.isEmpty else {
-            if !silent { showAlert(title: "Нужно название", message: "Введите название провайдера.") }
+            if !silent { showAlert(title: "Nama wajib diisi", message: "Masukkan nama penyedia.") }
             return
         }
         guard !draft.baseURL.isEmpty else {
-            if !silent { showAlert(title: "Нужен Base URL", message: "Введите адрес API.") }
+            if !silent { showAlert(title: "Base URL wajib diisi", message: "Masukkan alamat API.") }
             return
         }
 
@@ -649,7 +649,7 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
         guard ModelCatalog.supportsDiscovery(draft.kind) else {
             draft.model = defaultModel(for: draft.kind)
             guard !draft.model.isEmpty else {
-                showAlert(title: "Нужна модель", message: "Введите название модели.")
+                showAlert(title: "Model wajib diisi", message: "Masukkan nama model.")
                 return
             }
             persistAndClose(silent: false)
@@ -657,20 +657,20 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
         }
 
         guard draft.kind == .openAICompatible || draft.hasAPIKey else {
-            showAlert(title: "Нужен ключ",
-                      message: "Вставьте API-ключ — приложение само загрузит список моделей.")
+            showAlert(title: "API Key diperlukan",
+                      message: "Tempel API key — aplikasi akan memuat daftar model otomatis.")
             return
         }
 
         isSaving = true
         navigationItem.rightBarButtonItem?.isEnabled = false
-        navigationItem.rightBarButtonItem?.title = "Загрузка…"
+        navigationItem.rightBarButtonItem?.title = "Memuat…"
 
         ModelCatalog.fetch(for: draft) { [weak self] result in
             guard let self = self else { return }
             self.isSaving = false
             self.navigationItem.rightBarButtonItem?.isEnabled = true
-            self.navigationItem.rightBarButtonItem?.title = "Сохранить"
+            self.navigationItem.rightBarButtonItem?.title = "Simpan"
 
             switch result {
             case .success(let models) where !models.isEmpty:
@@ -682,13 +682,13 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
                 self.persistAndClose(silent: false)
             case .failure(let error):
                 if self.view.window != nil {
-                    self.showAlert(title: "Не удалось получить модели",
-                                   message: error.localizedDescription + "\nПроверьте Base URL и ключ.")
+                    self.showAlert(title: "Gagal memuat daftar model",
+                                   message: error.localizedDescription + "\nPeriksa Base URL dan API key.")
                 }
             default:
                 if self.view.window != nil {
-                    self.showAlert(title: "Список моделей пуст",
-                                   message: "Проверьте Base URL и ключ. Модель можно ввести вручную.")
+                    self.showAlert(title: "Daftar model kosong",
+                                   message: "Periksa Base URL dan API key. Model dapat diisi manual.")
                 }
             }
         }
@@ -734,17 +734,17 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
 
         if draft.kind.isAccount {
             guard draft.isReady else {
-                showAlert(title: "Нужен вход",
-                          message: "Сначала войдите в аккаунт: нажмите строку «Аккаунт».")
+                showAlert(title: "Perlu Login",
+                          message: "Masuk ke akun terlebih dahulu: ketuk baris «Akun».")
                 return
             }
         } else {
             guard !draft.baseURL.isEmpty else {
-                showAlert(title: "Нужен Base URL", message: "Введите адрес API.")
+                showAlert(title: "Base URL wajib diisi", message: "Masukkan alamat API.")
                 return
             }
             guard draft.hasAPIKey else {
-                showAlert(title: "Нужен ключ", message: "Вставьте API-ключ, чтобы проверить подключение.")
+                showAlert(title: "API Key diperlukan", message: "Tempel API key untuk menguji koneksi.")
                 return
             }
         }
@@ -765,10 +765,10 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
 
             switch result {
             case .success(let message):
-                self.showAlert(title: "Успешно", message: message)
+                self.showAlert(title: "Berhasil", message: message)
                 self.loadModelsAfterTest()
             case .failure(let error):
-                self.showAlert(title: "Не удалось", message: error.localizedDescription)
+                self.showAlert(title: "Gagal", message: error.localizedDescription)
             }
         }
     }
@@ -793,11 +793,11 @@ final class ProviderEditorViewController: UIViewController, UITableViewDataSourc
     }
 
     private func confirmDelete() {
-        let alert = UIAlertController(title: "Удалить провайдера?",
-                                      message: "Ключ будет удалён из Keychain.",
+        let alert = UIAlertController(title: "Hapus penyedia?",
+                                      message: "Kunci akan dihapus dari Keychain.",
                                       preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel, handler: nil))
-        alert.addAction(UIAlertAction(title: "Удалить", style: .destructive) { _ in
+        alert.addAction(UIAlertAction(title: "Batal", style: .cancel, handler: nil))
+        alert.addAction(UIAlertAction(title: "Hapus", style: .destructive) { _ in
             self.wasDeleted = true
             AppSettings.shared.remove(id: self.draft.id)
             self.navigationController?.popViewController(animated: true)
